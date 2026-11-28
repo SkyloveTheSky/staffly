@@ -68,6 +68,7 @@ export const dictionaries = {
         },
         auth: {
             loginTitle: "Connexion",
+            backHome: "Retour à l’accueil",
             employeeTitle: "Espace Employé",
             employeeSubtitle: "Connectez-vous pour accéder à votre espace",
             email: "Adresse e-mail",
@@ -726,6 +727,7 @@ export const dictionaries = {
         },
         auth: {
             loginTitle: "Log in",
+            backHome: "Back to home",
             employeeTitle: "Employee space",
             employeeSubtitle: "Sign in to access your workspace",
             email: "Email address",

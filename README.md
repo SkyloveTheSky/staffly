@@ -48,7 +48,7 @@ L’interface est disponible en français et en anglais. Le français est la lan
 - SQLite ou MySQL/MariaDB
 - Node.js 20.19+ ou 22.12+ uniquement pour compiler les assets depuis les sources
 
-## Installation sur un serveur
+## Déploiement et configuration manuelle
 
 1. Télécharger le projet sur le serveur et installer les dépendances PHP. Pour un déploiement depuis les sources :
 
@@ -67,13 +67,18 @@ npm run build
 
 Node.js n’est pas nécessaire pour faire fonctionner l’application après cette étape.
 
-2. Configurer le serveur web pour que la racine du site pointe vers le dossier `public/` du projet, et non vers sa racine. Le processus PHP doit pouvoir écrire dans `storage/`, `bootstrap/cache/` et créer le fichier `.env` à la racine du projet. Utiliser HTTPS en production.
+2. Créer le fichier `.env` à partir de `.env.example`, puis définir au minimum `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` et les paramètres de connexion à une base MySQL/MariaDB ou SQLite.
 
-3. Ouvrir le site dans un navigateur. Au premier accès, l’application crée un `.env` avec une clé unique et des paramètres de démarrage sûrs, puis redirige vers `/install`.
+3. Générer la clé de chiffrement et appliquer les migrations :
 
-4. Dans l’assistant, choisir SQLite ou une base MySQL/MariaDB vide, puis renseigner l’entreprise et le premier compte administrateur. L’assistant vérifie les prérequis, exécute les migrations et verrouille l’installation. Il ne lance pas les seeders de démonstration.
+```
+php artisan key:generate
+php artisan migrate --force
+```
 
-L’installation ne doit pas être faite dans une base déjà utilisée. Après l’installation, les routes `/install` ne sont plus accessibles. Conserver `.env` hors de la racine web et ne pas le publier.
+Le projet ne fournit plus d’installateur web ni de script d’installation cPanel. Il ne crée pas automatiquement le fichier `.env`, les tables ou le premier compte administrateur. Provisionner le compte administrateur avec une procédure contrôlée avant d’ouvrir l’application aux utilisateurs; ne pas utiliser les comptes de démonstration en production.
+
+4. Configurer le serveur web pour que la racine du site pointe vers le dossier `public/` du projet, et non vers sa racine. Le processus PHP doit pouvoir écrire dans `storage/` et `bootstrap/cache/`. Utiliser HTTPS en production.
 
 ### Exemple Apache
 
@@ -97,7 +102,7 @@ npm ci
 npm run dev
 ```
 
-Le serveur PHP peut être lancé avec `php artisan serve`. La première visite ouvre le même assistant `/install`. Les seeders sont réservés aux environnements `local` et `testing` ; ne pas exécuter `php artisan db:seed` en production.
+Le serveur PHP peut être lancé avec `php artisan serve` après avoir créé et configuré `.env`, généré `APP_KEY` et appliqué les migrations. Les seeders sont réservés aux environnements `local` et `testing` ; ne pas exécuter `php artisan db:seed` en production.
 
 Après l’installation, connexion administrateur : `/admin/login`. Connexion employé : `/login`.
 

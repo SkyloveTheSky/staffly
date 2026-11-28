@@ -10,10 +10,6 @@ if (file_exists($maintenance = __DIR__.'/../storage/framework/maintenance.php'))
     require $maintenance;
 }
 
-// Prepare a unique key and local-only services before Laravel handles the first setup request.
-$prepareInstaller = require __DIR__.'/../bootstrap/prepare-installer.php';
-$prepareInstaller(dirname(__DIR__));
-
 // Register the Composer autoloader...
 require __DIR__.'/../vendor/autoload.php';
 

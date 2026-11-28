@@ -35,10 +35,6 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        if ($request->routeIs('installer.*')) {
-            return parent::share($request);
-        }
-
         $settings = CompanySetting::query()->first();
 
         return [

@@ -106,6 +106,15 @@ export default function Login({ status, canResetPassword }) {
                     </PrimaryButton>
                 </div>
             </form>
+
+            <div className="mt-5 text-center">
+                <Link
+                    href="/"
+                    className="text-sm text-gray-600 underline hover:text-gray-900"
+                >
+                    {t('auth.backHome')}
+                </Link>
+            </div>
         </GuestLayout>
     );
 }

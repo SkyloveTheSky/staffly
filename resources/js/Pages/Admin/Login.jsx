@@ -1,4 +1,4 @@
-import { useForm, Head } from "@inertiajs/react";
+import { useForm, Head, Link } from "@inertiajs/react";
 import { colors } from "@/config/colors";
 import BrandMark from "@/Components/BrandMark";
 import SplitAuthLayout from "@/Layouts/SplitAuthLayout";
@@ -87,6 +87,9 @@ export default function Login() {
                         {processing ? t("auth.connecting") : t("auth.submit")}
                     </button>
                 </form>
+                <Link href="/" style={styles.homeLink}>
+                    {t("auth.backHome")}
+                </Link>
             </div>
         </SplitAuthLayout>
     );
@@ -160,5 +163,13 @@ const styles = {
     buttonDisabled: {
         background: colors.btnSecondary,
         cursor: "not-allowed",
+    },
+    homeLink: {
+        display: "block",
+        marginTop: "20px",
+        color: colors.muted,
+        fontSize: "14px",
+        textAlign: "center",
+        textDecoration: "underline",
     },
 };
