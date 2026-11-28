@@ -95,7 +95,7 @@ export default function Login() {
 const styles = {
     card: {
         background: colors.surface,
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         padding: "32px",
         width: "100%",
         marginTop: "32px",
@@ -133,8 +133,8 @@ const styles = {
     },
     input: {
         padding: "10px 14px",
-        borderRadius: "8px",
-        border: "1px solid #e2e8f0",
+        borderRadius: "var(--radius-control)",
+        border: "1px solid #edf0f4",
         fontSize: "14px",
         color: "#1a202c",
         outline: "none",
@@ -151,7 +151,7 @@ const styles = {
         background: colors.btnPrimary,
         color: "white",
         border: "none",
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         fontSize: "15px",
         fontWeight: "500",
         cursor: "pointer",

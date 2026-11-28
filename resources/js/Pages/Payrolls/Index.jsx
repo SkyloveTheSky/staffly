@@ -97,15 +97,15 @@ export default function Index({ payrolls }) {
 
 const styles = {
     page: { minHeight: "100vh", background: "var(--color-background)", fontFamily: "system-ui, sans-serif", padding: "24px", transition: "margin-left 0.3s ease" },
-    header: { display: "flex", alignItems: "center", gap: "16px", background: colors.surface, padding: "20px 24px", borderRadius: "12px", marginBottom: "24px", border: `1px solid ${colors.border}` },
-    logo: { width: "44px", height: "44px", background: "var(--color-primary)", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
+    header: { display: "flex", alignItems: "center", gap: "16px", background: colors.surface, padding: "20px 24px", borderRadius: "var(--radius-surface)", marginBottom: "24px", border: `1px solid ${colors.border}` },
+    logo: { width: "44px", height: "44px", background: "var(--color-primary)", borderRadius: "var(--radius-control)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
     title: { fontSize: "18px", fontWeight: "600", color: colors.dark, margin: 0 },
     subtitle: { fontSize: "13px", color: colors.muted, margin: 0 },
-    tableContainer: { background: colors.surface, borderRadius: "12px", border: `1px solid ${colors.border}`, overflow: "auto", padding: "20px" },
+    tableContainer: { background: colors.surface, borderRadius: "var(--radius-surface)", border: `1px solid ${colors.border}`, overflow: "auto", padding: "20px" },
     table: { width: "100%", borderCollapse: "collapse", fontSize: "14px" },
     th: { background: "#f7fafc", padding: "12px 16px", textAlign: "left", fontWeight: "600", color: colors.dark, borderBottom: `1px solid ${colors.border}` },
     td: { padding: "12px 16px", color: "#4a5568", borderBottom: `1px solid ${colors.border}` },
     paidBadge: { display: "inline-block", padding: "4px 8px", borderRadius: "999px", background: "#c6f6d5", color: "#276749", fontSize: "12px", fontWeight: 600 },
     unpaidBadge: { display: "inline-block", padding: "4px 8px", borderRadius: "999px", background: "#feebc8", color: "#9c4221", fontSize: "12px", fontWeight: 600 },
-    pdfButton: { padding: "6px 12px", background: "var(--color-primary)", color: "white", border: "none", borderRadius: "6px", fontSize: "12px", fontWeight: "600", cursor: "pointer" },
+    pdfButton: { padding: "6px 12px", background: "var(--color-primary)", color: "white", border: "none", borderRadius: "var(--radius-control)", fontSize: "12px", fontWeight: "600", cursor: "pointer" },
 };

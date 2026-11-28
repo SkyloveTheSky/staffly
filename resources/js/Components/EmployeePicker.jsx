@@ -160,8 +160,8 @@ const styles = {
     wrap: { position: "relative" },
     input: {
         width: "100%",
-        border: "1px solid #cbd5e0",
-        borderRadius: "8px",
+        border: "1px solid #edf0f4",
+        borderRadius: "var(--radius-control)",
         padding: "9px 10px",
         fontSize: "13px",
         boxSizing: "border-box",
@@ -176,8 +176,8 @@ const styles = {
         maxHeight: "240px",
         overflowY: "auto",
         background: "white",
-        border: "1px solid #e2e8f0",
-        borderRadius: "8px",
+        border: "1px solid #edf0f4",
+        borderRadius: "var(--radius-control)",
     },
     option: {
         display: "block",

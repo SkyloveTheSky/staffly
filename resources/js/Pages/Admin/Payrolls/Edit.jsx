@@ -192,7 +192,7 @@ export default function Edit({ admin, payroll, employees }) {
                     </div>
 
                     {warnings.length > 0 && (
-                        <div style={{ background: "#fffaf0", border: "1px solid #f6ad55", borderRadius: "8px", padding: "12px", marginBottom: "14px" }}>
+                        <div style={{ background: "#fffaf0", border: "1px solid #f6ad55", borderRadius: "var(--radius-control)", padding: "12px", marginBottom: "14px" }}>
                             <p style={{ margin: "0 0 8px", fontWeight: 600, color: "#9c4221", fontSize: "13px" }}>{t("admin.payroll.anomalyTitleShort")}</p>
                             <ul style={{ margin: "0 0 10px", paddingLeft: "18px", color: "#9c4221", fontSize: "13px" }}>
                                 {warnings.map((warning, index) => (
@@ -242,20 +242,20 @@ export default function Edit({ admin, payroll, employees }) {
 
 const styles = {
     page: { minHeight: "100vh", background: "var(--color-background)", fontFamily: "system-ui, sans-serif", padding: "24px", transition: "margin-left 0.3s ease" },
-    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "12px", marginBottom: "24px", border: "1px solid #e2e8f0" },
-    logo: { width: "44px", height: "44px", background: "var(--color-primary)", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
+    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "var(--radius-surface)", marginBottom: "24px", border: "1px solid #edf0f4" },
+    logo: { width: "44px", height: "44px", background: "var(--color-primary)", borderRadius: "var(--radius-control)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
     title: { fontSize: "18px", fontWeight: "600", color: "#1a202c", margin: 0 },
     subtitle: { fontSize: "13px", color: "#718096", margin: 0 },
-    formCard: { background: "white", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "20px" },
+    formCard: { background: "white", borderRadius: "var(--radius-surface)", border: "1px solid #edf0f4", padding: "20px" },
     grid: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "12px", marginBottom: "14px" },
     label: { display: "block", fontSize: "12px", marginBottom: "6px", color: "#4a5568" },
-    input: { width: "100%", border: "1px solid #cbd5e0", borderRadius: "8px", padding: "9px 10px", fontSize: "13px", boxSizing: "border-box" },
+    input: { width: "100%", border: "1px solid #edf0f4", borderRadius: "var(--radius-control)", padding: "9px 10px", fontSize: "13px", boxSizing: "border-box" },
     error: { marginTop: "4px", marginBottom: 0, color: "#e53e3e", fontSize: "12px" },
     hint: { fontSize: "12px", color: "#718096", margin: "6px 0 0" },
     linkBtn: { border: "none", background: "transparent", color: "var(--color-primary)", fontWeight: 600, cursor: "pointer", padding: 0, fontSize: "12px" },
     actions: { display: "flex", gap: "12px", marginTop: "10px" },
-    cancelButton: { padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0", background: "white", cursor: "pointer" },
-    submitButton: { background: "var(--color-primary)", color: "white", border: "none", borderRadius: "8px", padding: "10px 14px", fontSize: "13px", cursor: "pointer" },
+    cancelButton: { padding: "10px 14px", borderRadius: "var(--radius-control)", border: "1px solid #edf0f4", background: "white", cursor: "pointer" },
+    submitButton: { background: "var(--color-primary)", color: "white", border: "none", borderRadius: "var(--radius-control)", padding: "10px 14px", fontSize: "13px", cursor: "pointer" },
     toolsDock: {
         position: "fixed",
         bottom: "16px",

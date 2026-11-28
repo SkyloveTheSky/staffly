@@ -59,7 +59,7 @@ const styles = {
     box: {
         width: "min(420px, 100%)",
         background: "white",
-        borderRadius: "12px",
+        borderRadius: "var(--radius-surface)",
         border: `1px solid ${colors.border}`,
         padding: "22px 24px",
         boxShadow: "0 20px 50px rgba(15, 23, 42, 0.2)",
@@ -70,7 +70,7 @@ const styles = {
     confirm: {
         border: "none",
         color: "white",
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         padding: "8px 16px",
         fontSize: "13px",
         fontWeight: 600,

@@ -1,8 +1,8 @@
 import React from "react";
 import { usePage } from "@inertiajs/react";
 import {
-    BarChart,
-    Bar,
+    AreaChart,
+    Area,
     XAxis,
     YAxis,
     CartesianGrid,
@@ -35,8 +35,14 @@ export default function Chart_Users({ data = [] }) {
 
             <div style={{ width: "100%", height: 300 }}>
                 <ResponsiveContainer>
-                    <BarChart data={formattedData} barCategoryGap="28%">
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                    <AreaChart data={formattedData}>
+                        <defs>
+                            <linearGradient id="usersAreaGradient" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stopColor={fill} stopOpacity={0.35} />
+                                <stop offset="100%" stopColor={fill} stopOpacity={0.02} />
+                            </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#EDF0F4" vertical={false} />
                         <XAxis dataKey="monthLabel" tick={{ fontSize: 11, fill: "#718096" }} interval={0} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "#718096" }} />
                         <Tooltip
@@ -44,8 +50,17 @@ export default function Chart_Users({ data = [] }) {
                             labelFormatter={(_, payload) => payload?.[0]?.payload?.monthFull || ""}
                             labelStyle={{ color: "#1A202C" }}
                         />
-                        <Bar dataKey="total" name={t("common.employees")} fill={fill} radius={[4, 4, 0, 0]} maxBarSize={42} />
-                    </BarChart>
+                        <Area
+                            type="monotone"
+                            dataKey="total"
+                            name={t("common.employees")}
+                            stroke={fill}
+                            strokeWidth={2}
+                            fill="url(#usersAreaGradient)"
+                            dot={false}
+                            activeDot={{ r: 4 }}
+                        />
+                    </AreaChart>
                 </ResponsiveContainer>
             </div>
         </div>
@@ -56,7 +71,7 @@ const styles = {
     container: {
         backgroundColor: "#fff",
         padding: "15px",
-        borderRadius: "10px",
+        borderRadius: "var(--radius-control)",
     },
     title: {
         fontSize: "14px",

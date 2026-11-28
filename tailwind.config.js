@@ -12,6 +12,15 @@ export default {
 
     theme: {
         extend: {
+            borderRadius: {
+                DEFAULT: 'var(--radius-control)',
+                sm: 'var(--radius-control)',
+                md: 'var(--radius-control)',
+                lg: 'var(--radius-control)',
+                xl: 'var(--radius-surface)',
+                '2xl': 'var(--radius-surface)',
+                '3xl': 'var(--radius-surface)',
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },

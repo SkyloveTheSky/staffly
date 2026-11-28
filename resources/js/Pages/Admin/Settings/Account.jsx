@@ -147,7 +147,7 @@ export default function Account({ admin }) {
                             <span style={{ ...styles.swatch, background: themeForm.data.primary }} />
                             <span style={{ ...styles.swatch, background: themeForm.data.secondary }} />
                             <span style={{ ...styles.swatch, background: themeForm.data.tertiary }} />
-                            <span style={{ ...styles.swatch, background: themeForm.data.background, border: "1px solid #e2e8f0" }} />
+                            <span style={{ ...styles.swatch, background: themeForm.data.background, border: "1px solid #edf0f4" }} />
                         </div>
                         <div style={styles.actions}>
                             <button type="submit" disabled={themeForm.processing} style={styles.button}>
@@ -185,24 +185,24 @@ function ColorField({ label, hint, value, onChange, error }) {
 
 const styles = {
     page: { minHeight: "100vh", background: colors.background, fontFamily: "system-ui, sans-serif", padding: "24px", transition: "margin-left 0.3s ease" },
-    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "12px", marginBottom: "24px", border: "1px solid #e2e8f0" },
-    logo: { width: "44px", height: "44px", background: colors.primary, borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
+    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "var(--radius-surface)", marginBottom: "24px", border: "1px solid #edf0f4" },
+    logo: { width: "44px", height: "44px", background: colors.primary, borderRadius: "var(--radius-control)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
     title: { fontSize: "18px", fontWeight: "600", color: "#1a202c", margin: 0 },
     subtitle: { fontSize: "13px", color: "#718096", margin: 0 },
-    card: { background: "white", borderRadius: "12px", padding: "24px", border: "1px solid #e2e8f0", maxWidth: "720px", marginBottom: "24px" },
+    card: { background: "white", borderRadius: "var(--radius-surface)", padding: "24px", border: "1px solid #edf0f4", maxWidth: "720px", marginBottom: "24px" },
     sectionTitle: { fontSize: "16px", fontWeight: 600, color: "#1a202c", margin: "0 0 12px" },
     meta: { fontSize: "13px", color: "#718096", margin: "0 0 16px" },
     hint: { fontSize: "12px", color: "#718096", margin: "0 0 8px" },
-    success: { background: "#c6f6d5", color: "#276749", padding: "10px 14px", borderRadius: "8px", marginBottom: "16px", maxWidth: "720px" },
+    success: { background: "#c6f6d5", color: "#276749", padding: "10px 14px", borderRadius: "var(--radius-control)", marginBottom: "16px", maxWidth: "720px" },
     formGroup: { marginBottom: "16px" },
     label: { display: "block", fontSize: "13px", fontWeight: "600", color: "#1a202c", marginBottom: "4px" },
-    input: { flex: 1, width: "100%", padding: "10px 12px", fontSize: "14px", border: "1px solid #e2e8f0", borderRadius: "8px", boxSizing: "border-box", fontFamily: "system-ui, sans-serif" },
+    input: { flex: 1, width: "100%", padding: "10px 12px", fontSize: "14px", border: "1px solid #edf0f4", borderRadius: "var(--radius-control)", boxSizing: "border-box", fontFamily: "system-ui, sans-serif" },
     colorRow: { display: "flex", gap: "10px", alignItems: "center" },
-    colorInput: { width: "48px", height: "40px", padding: 0, border: "1px solid #e2e8f0", borderRadius: "8px", background: "white", cursor: "pointer" },
+    colorInput: { width: "48px", height: "40px", padding: 0, border: "1px solid #edf0f4", borderRadius: "var(--radius-control)", background: "white", cursor: "pointer" },
     error: { fontSize: "12px", color: "#dc3545", margin: "4px 0 0" },
     previewRow: { display: "flex", gap: "8px", marginBottom: "16px" },
-    swatch: { width: "36px", height: "36px", borderRadius: "8px" },
+    swatch: { width: "36px", height: "36px", borderRadius: "var(--radius-control)" },
     actions: { display: "flex", gap: "10px", flexWrap: "wrap" },
-    button: { padding: "10px 16px", background: "#0d6efd", color: "white", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: "600", cursor: "pointer" },
-    secondaryButton: { padding: "10px 16px", background: "white", color: "#4a5568", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "13px", fontWeight: "600", cursor: "pointer" },
+    button: { padding: "10px 16px", background: "#0d6efd", color: "white", border: "none", borderRadius: "var(--radius-control)", fontSize: "13px", fontWeight: "600", cursor: "pointer" },
+    secondaryButton: { padding: "10px 16px", background: "white", color: "#4a5568", border: "1px solid #edf0f4", borderRadius: "var(--radius-control)", fontSize: "13px", fontWeight: "600", cursor: "pointer" },
 };

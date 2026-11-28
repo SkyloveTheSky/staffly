@@ -98,7 +98,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 placeholder={t("admin.employees.firstNamePh")}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.first_name ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.first_name ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.first_name && <p style={styles.error}>{errors.first_name}</p>}
@@ -114,7 +114,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 placeholder={t("admin.employees.lastNamePh")}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.last_name ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.last_name ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.last_name && <p style={styles.error}>{errors.last_name}</p>}
@@ -130,7 +130,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 placeholder={t("admin.employees.phonePh")}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.phone ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.phone ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.phone && <p style={styles.error}>{errors.phone}</p>}
@@ -146,7 +146,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 placeholder={t("admin.employees.emailPh")}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.email ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.email ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.email && <p style={styles.error}>{errors.email}</p>}
@@ -162,7 +162,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 placeholder={t("admin.employees.positionPh")}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.position ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.position ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.position && <p style={styles.error}>{errors.position}</p>}
@@ -177,7 +177,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 onChange={handleChange}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.hire_date ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.hire_date ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.hire_date && <p style={styles.error}>{errors.hire_date}</p>}
@@ -194,7 +194,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 onChange={handleChange}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.salary_base ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.salary_base ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.salary_base && <p style={styles.error}>{errors.salary_base}</p>}
@@ -210,7 +210,7 @@ export default function CreateEmployee({ admin, isOpen: initialOpen = true }) {
                                 placeholder={t("admin.employees.passwordMin")}
                                 style={{
                                     ...styles.input,
-                                    borderColor: errors.password ? "#e53e3e" : "#e2e8f0",
+                                    borderColor: errors.password ? "#e53e3e" : "#edf0f4",
                                 }}
                             />
                             {errors.password && <p style={styles.error}>{errors.password}</p>}
@@ -254,15 +254,15 @@ const styles = {
         gap: "16px",
         background: "white",
         padding: "20px 24px",
-        borderRadius: "12px",
+        borderRadius: "var(--radius-surface)",
         marginBottom: "24px",
-        border: "1px solid #e2e8f0",
+        border: "1px solid #edf0f4",
     },
     logo: {
         width: "44px",
         height: "44px",
         background: "var(--color-primary)",
-        borderRadius: "10px",
+        borderRadius: "var(--radius-control)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -284,8 +284,8 @@ const styles = {
     },
     formContainer: {
         background: "white",
-        borderRadius: "12px",
-        border: "1px solid #e2e8f0",
+        borderRadius: "var(--radius-surface)",
+        border: "1px solid #edf0f4",
         padding: "24px",
         maxWidth: "500px",
         width: "100%",
@@ -306,8 +306,8 @@ const styles = {
         height: "38px",
         padding: "0 12px",
         fontSize: "14px",
-        border: "1px solid #e2e8f0",
-        borderRadius: "8px",
+        border: "1px solid #edf0f4",
+        borderRadius: "var(--radius-control)",
         boxSizing: "border-box",
         fontFamily: "system-ui, sans-serif",
     },
@@ -321,10 +321,10 @@ const styles = {
         width: "88px",
         height: "88px",
         objectFit: "cover",
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         display: "block",
         marginBottom: "8px",
-        border: "1px solid #e2e8f0",
+        border: "1px solid #edf0f4",
     },
     formActions: {
         display: "flex",
@@ -338,8 +338,8 @@ const styles = {
         padding: "0 16px",
         background: "white",
         color: "#718096",
-        border: "1px solid #e2e8f0",
-        borderRadius: "8px",
+        border: "1px solid #edf0f4",
+        borderRadius: "var(--radius-control)",
         fontSize: "13px",
         fontWeight: "600",
         cursor: "pointer",
@@ -353,7 +353,7 @@ const styles = {
         background: "var(--color-primary)",
         color: "white",
         border: "none",
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         fontSize: "13px",
         fontWeight: "600",
         cursor: "pointer",

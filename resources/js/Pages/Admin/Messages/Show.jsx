@@ -48,7 +48,7 @@ export default function Show({ admin, employee, messages = [] }) {
 
 const styles = {
     page: { minHeight: "100vh", background: colors.background, fontFamily: "system-ui, sans-serif", padding: "24px", transition: "margin-left 0.3s ease" },
-    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "12px", marginBottom: "24px", border: `1px solid ${colors.border}` },
+    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "var(--radius-surface)", marginBottom: "24px", border: `1px solid ${colors.border}` },
     title: { fontSize: "18px", fontWeight: "600", color: colors.dark, margin: 0 },
     subtitle: { fontSize: "13px", color: colors.muted, margin: 0 },
     back: { fontSize: "13px", fontWeight: 600, color: "var(--color-primary)", textDecoration: "none", marginRight: "4px" },

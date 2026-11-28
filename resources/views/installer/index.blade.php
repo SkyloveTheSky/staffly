@@ -8,16 +8,16 @@
         :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172033; background: #f3f5f9; }
         body { margin: 0; padding: 2rem 1rem; }
         main { max-width: 760px; margin: auto; }
-        section, .notice { background: #fff; border: 1px solid #dfe4ec; border-radius: 12px; padding: 1.25rem; margin: 1rem 0; }
+        section, .notice { background: #fff; border: 1px solid #edf0f4; border-radius: 16px; padding: 1.25rem; margin: 1rem 0; }
         h1, h2 { margin-top: 0; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
         label { display: block; font-weight: 600; margin-bottom: .35rem; }
-        input, select { box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #b8c2d1; border-radius: 6px; }
+        input, select { box-sizing: border-box; width: 100%; padding: .65rem; border: 1px solid #edf0f4; border-radius: 8px; }
         .field { margin-bottom: 1rem; }
         .status { padding: .35rem 0; }
         .ok { color: #176b3a; } .fail { color: #a61b1b; } .optional { color: #596579; }
         .error { color: #a61b1b; margin: .5rem 0; }
-        button { border: 0; border-radius: 6px; padding: .8rem 1.2rem; background: #261fb3; color: white; font-weight: 700; cursor: pointer; }
+        button { border: 0; border-radius: 8px; padding: .8rem 1.2rem; background: #261fb3; color: white; font-weight: 700; cursor: pointer; }
         button:disabled { background: #8d93a7; cursor: not-allowed; }
         small { color: #596579; }
     </style>

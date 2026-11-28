@@ -18,7 +18,7 @@ export const colors = {
   error: "#dc3545",
   warning: "#ffc107",
   warningBg: "#FFF3CD",
-  border: "#E2E8F0",
+  border: "var(--color-border)",
   neutral: "#212529",
   btnPrimary: "var(--color-primary)",
   btnPrimaryHover: "var(--color-secondary)",

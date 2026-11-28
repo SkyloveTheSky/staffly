@@ -161,6 +161,14 @@ export const dictionaries = {
             chartEmployeesHelp: "Nombre d’embauches classé par mois de l’année en cours",
             chartPayroll: "Masse salariale par mois",
             chartPayrollHelp: "Somme des nets à payer, classée par mois de l’année en cours",
+            chartAttendanceTitle: "Mes jours avec pointage",
+            chartAttendanceHelp: "Jours distincts avec au moins un pointage, par semaine sur les huit dernières semaines.",
+            chartAttendanceDays: "Jours avec pointage",
+            chartAttendanceEmpty: "Aucun pointage sur cette période.",
+            chartPayrollHistoryTitle: "Évolution de mes fiches de paie",
+            chartPayrollHistoryHelp:
+                "Montant net à payer en Ar sur les six derniers mois. La couleur indique si la fiche est payée.",
+            chartPayrollHistoryEmpty: "Aucune fiche de paie sur cette période.",
             headcount: "Effectif",
         },
         profile: {
@@ -809,6 +817,14 @@ export const dictionaries = {
             chartEmployeesHelp: "Number of hires by month for the current year",
             chartPayroll: "Payroll by month",
             chartPayrollHelp: "Sum of net pay, grouped by month of the current year",
+            chartAttendanceTitle: "My days with clock-ins",
+            chartAttendanceHelp: "Distinct days with at least one clock-in, by week over the last eight weeks.",
+            chartAttendanceDays: "Days with clock-ins",
+            chartAttendanceEmpty: "No clock-ins recorded during this period.",
+            chartPayrollHistoryTitle: "My payslip history",
+            chartPayrollHistoryHelp:
+                "Net pay in Ar for the last six months. Bar color indicates whether the payslip is paid.",
+            chartPayrollHistoryEmpty: "No payslips during this period.",
             headcount: "Headcount",
         },
         profile: {

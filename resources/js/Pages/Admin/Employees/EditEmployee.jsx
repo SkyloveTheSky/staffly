@@ -91,7 +91,7 @@ export default function EditEmployee({ admin, employee, isOpen: initialOpen = tr
                                 name="hire_date"
                                 value={formData.hire_date}
                                 onChange={handleChange}
-                                style={{ ...styles.input, borderColor: errors.hire_date ? "#e53e3e" : "#e2e8f0" }}
+                                style={{ ...styles.input, borderColor: errors.hire_date ? "#e53e3e" : "#edf0f4" }}
                             />
                             {errors.hire_date && <p style={styles.error}>{errors.hire_date}</p>}
                         </div>
@@ -105,7 +105,7 @@ export default function EditEmployee({ admin, employee, isOpen: initialOpen = tr
                                 name="salary_base"
                                 value={formData.salary_base}
                                 onChange={handleChange}
-                                style={{ ...styles.input, borderColor: errors.salary_base ? "#e53e3e" : "#e2e8f0" }}
+                                style={{ ...styles.input, borderColor: errors.salary_base ? "#e53e3e" : "#edf0f4" }}
                             />
                             {errors.salary_base && <p style={styles.error}>{errors.salary_base}</p>}
                         </div>
@@ -138,7 +138,7 @@ function Field({ label, name, value, onChange, error, type = "text" }) {
                 name={name}
                 value={value}
                 onChange={onChange}
-                style={{ ...styles.input, borderColor: error ? "#e53e3e" : "#e2e8f0" }}
+                style={{ ...styles.input, borderColor: error ? "#e53e3e" : "#edf0f4" }}
             />
             {error && <p style={styles.error}>{error}</p>}
         </div>
@@ -147,19 +147,19 @@ function Field({ label, name, value, onChange, error, type = "text" }) {
 
 const styles = {
     page: { minHeight: "100vh", background: "var(--color-background)", fontFamily: "system-ui, sans-serif", padding: "24px", transition: "margin-left 0.3s ease" },
-    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "12px", marginBottom: "24px", border: "1px solid #e2e8f0" },
-    logo: { width: "44px", height: "44px", background: "var(--color-primary)", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
+    header: { display: "flex", alignItems: "center", gap: "16px", background: "white", padding: "20px 24px", borderRadius: "var(--radius-surface)", marginBottom: "24px", border: "1px solid #edf0f4" },
+    logo: { width: "44px", height: "44px", background: "var(--color-primary)", borderRadius: "var(--radius-control)", display: "flex", alignItems: "center", justifyContent: "center", color: "white", fontWeight: "700", fontSize: "16px", flexShrink: 0 },
     title: { fontSize: "18px", fontWeight: "600", color: "#1a202c", margin: 0 },
     subtitle: { fontSize: "13px", color: "#718096", margin: 0 },
-    formContainer: { background: "white", borderRadius: "12px", border: "1px solid #e2e8f0", padding: "24px", maxWidth: "520px", width: "100%", boxSizing: "border-box" },
+    formContainer: { background: "white", borderRadius: "var(--radius-surface)", border: "1px solid #edf0f4", padding: "24px", maxWidth: "520px", width: "100%", boxSizing: "border-box" },
     formGroup: { marginBottom: "18px" },
     label: { display: "block", fontSize: "13px", fontWeight: "600", color: "#1a202c", marginBottom: "8px" },
-    input: { width: "100%", height: "38px", padding: "0 12px", fontSize: "14px", border: "1px solid #e2e8f0", borderRadius: "8px", boxSizing: "border-box", fontFamily: "system-ui, sans-serif" },
+    input: { width: "100%", height: "38px", padding: "0 12px", fontSize: "14px", border: "1px solid #edf0f4", borderRadius: "var(--radius-control)", boxSizing: "border-box", fontFamily: "system-ui, sans-serif" },
     error: { fontSize: "12px", color: "#e53e3e", margin: "4px 0 0" },
-    photoPreview: { width: "88px", height: "88px", objectFit: "cover", borderRadius: "8px", display: "block", marginBottom: "8px", border: "1px solid #e2e8f0" },
-    sectionHint: { fontSize: "13px", fontWeight: "600", color: "#1a202c", margin: "8px 0 14px", paddingTop: "8px", borderTop: "1px solid #e2e8f0" },
+    photoPreview: { width: "88px", height: "88px", objectFit: "cover", borderRadius: "var(--radius-control)", display: "block", marginBottom: "8px", border: "1px solid #edf0f4" },
+    sectionHint: { fontSize: "13px", fontWeight: "600", color: "#1a202c", margin: "8px 0 14px", paddingTop: "8px", borderTop: "1px solid #edf0f4" },
     formActions: { display: "flex", gap: "12px", marginTop: "18px", alignItems: "center" },
-    cancelButton: { flex: 1, height: "38px", padding: "0 16px", background: "white", color: "#718096", border: "1px solid #e2e8f0", borderRadius: "8px", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxSizing: "border-box" },
-    submitButton: { flex: 1, height: "38px", padding: "0 16px", background: "var(--color-primary)", color: "white", border: "none", borderRadius: "8px", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxSizing: "border-box" },
+    cancelButton: { flex: 1, height: "38px", padding: "0 16px", background: "white", color: "#718096", border: "1px solid #edf0f4", borderRadius: "var(--radius-control)", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxSizing: "border-box" },
+    submitButton: { flex: 1, height: "38px", padding: "0 16px", background: "var(--color-primary)", color: "white", border: "none", borderRadius: "var(--radius-control)", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxSizing: "border-box" },
 };
 

@@ -44,7 +44,7 @@ const styles = {
         alignItems: "stretch",
         height: "40px",
         border: `1px solid ${colors.border}`,
-        borderRadius: "10px",
+        borderRadius: "var(--radius-control)",
         overflow: "hidden",
         background: colors.surface,
         flexShrink: 0,

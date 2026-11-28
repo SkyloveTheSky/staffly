@@ -46,7 +46,7 @@ export default function Welcome({ auth }) {
 const styles = {
     card: {
         background: colors.surface,
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         padding: "32px",
         width: "100%",
         marginTop: "32px",
@@ -78,7 +78,7 @@ const styles = {
         padding: "12px",
         background: colors.btnPrimary,
         color: "white",
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         fontSize: "15px",
         fontWeight: "500",
         textDecoration: "none",
@@ -90,7 +90,7 @@ const styles = {
         background: "white",
         color: colors.dark,
         border: `1px solid ${colors.border}`,
-        borderRadius: "8px",
+        borderRadius: "var(--radius-control)",
         fontSize: "15px",
         fontWeight: "500",
         textDecoration: "none",

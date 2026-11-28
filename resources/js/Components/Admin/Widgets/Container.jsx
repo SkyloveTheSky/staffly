@@ -121,7 +121,7 @@ export default function Container({
 
                         padding: "2px 8px",
 
-                        borderRadius: "4px",
+                        borderRadius: "var(--radius-control)",
 
                         zIndex: 100,
 
@@ -157,7 +157,7 @@ export default function Container({
 
                         border: "1px dashed #cbd5e0",
 
-                        borderRadius: "6px",
+                        borderRadius: "var(--radius-control)",
 
                         padding: "20px",
 

@@ -23,7 +23,7 @@ export default function BrandMark({ size = 44, layout = "square" }) {
     const box = {
         width: size,
         height: size,
-        borderRadius: "10px",
+        borderRadius: "var(--radius-control)",
         flexShrink: 0,
         display: "inline-flex",
         alignItems: "center",

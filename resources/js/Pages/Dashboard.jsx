@@ -5,8 +5,15 @@ import HeaderTools from "@/Components/HeaderTools";
 import { colors } from "@/config/colors";
 import { useSidebar } from "@/hooks/useSidebar";
 import { useDateLocale, useT } from "@/i18n";
+import AttendanceChart from "@/Components/User/Charts/AttendanceChart";
+import PayrollChart from "@/Components/User/Charts/PayrollChart";
 
-export default function Dashboard({ latestPayroll = null, unpaidCount = 0 }) {
+export default function Dashboard({
+    latestPayroll = null,
+    unpaidCount = 0,
+    attendanceChartData = [],
+    payrollChartData = [],
+}) {
     const t = useT();
     const dateLoc = useDateLocale();
     const { auth } = usePage().props;
@@ -62,6 +69,11 @@ export default function Dashboard({ latestPayroll = null, unpaidCount = 0 }) {
                         </Link>
                     </div>
                 </div>
+
+                <div className="app-grid-2" style={styles.chartGrid}>
+                    <AttendanceChart data={attendanceChartData} />
+                    <PayrollChart data={payrollChartData} />
+                </div>
             </div>
         </>
     );
@@ -81,7 +93,7 @@ const styles = {
         gap: "16px",
         background: colors.surface,
         padding: "20px 24px",
-        borderRadius: "12px",
+        borderRadius: "var(--radius-surface)",
         marginBottom: "24px",
         border: `1px solid ${colors.border}`,
     },
@@ -89,7 +101,7 @@ const styles = {
         width: "44px",
         height: "44px",
         background: "var(--color-primary)",
-        borderRadius: "10px",
+        borderRadius: "var(--radius-control)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -114,9 +126,15 @@ const styles = {
         gridTemplateColumns: "repeat(3, 1fr)",
         gap: "16px",
     },
+    chartGrid: {
+        display: "grid",
+        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+        gap: "16px",
+        marginTop: "20px",
+    },
     card: {
         background: colors.surface,
-        borderRadius: "12px",
+        borderRadius: "var(--radius-surface)",
         padding: "20px",
         border: `1px solid ${colors.border}`,
     },

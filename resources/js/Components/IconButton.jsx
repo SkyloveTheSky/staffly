@@ -11,7 +11,7 @@ const ICONS = {
 const VARIANTS = {
     ghost: {
         background: "white",
-        border: "1px solid #e2e8f0",
+        border: "1px solid #edf0f4",
         invert: false,
         color: "#1a202c",
     },
@@ -67,7 +67,7 @@ export default function IconButton({
                 gap: showLabel ? "8px" : 0,
                 background: look.background,
                 border: look.border,
-                borderRadius: "8px",
+                borderRadius: "var(--radius-control)",
                 cursor: disabled ? "not-allowed" : "pointer",
                 opacity: disabled ? 0.4 : 1,
                 flexShrink: 0,
