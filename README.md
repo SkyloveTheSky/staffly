@@ -53,8 +53,8 @@ L’interface est disponible en français et en anglais. Le français est la lan
 1. Télécharger le projet sur le serveur et installer les dépendances PHP. Pour un déploiement depuis les sources :
 
 ```
-git clone https://github.com/SkyloveTheSky/management_laravel.git
-cd management_laravel
+git clone https://github.com/SkyloveTheSky/staffly.git
+cd staffly
 composer install --no-dev --optimize-autoloader
 ```
 
