@@ -40,6 +40,6 @@ class PayrollController extends Controller
             ->where('user_id', $request->user()->id)
             ->findOrFail($id);
 
-        return $this->downloadPayslip($payroll);
+        return $this->downloadPayslip($payroll, $request->query('locale'));
     }
 }

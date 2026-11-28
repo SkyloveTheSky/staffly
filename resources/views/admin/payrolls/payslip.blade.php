@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="{{ $locale ?? 'fr' }}">
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>Fiche de paie{{ !empty($settings?->company_name) ? ' · '.$settings->company_name : '' }}</title>
+    <title>{{ __('payslip.document_title') }}{{ !empty($settings?->company_name) ? ' · '.$settings->company_name : '' }}</title>
     <style>
         @page { margin: 18mm 16mm; }
         body { font-family: Liberation Sans, DejaVu Sans, sans-serif; font-size: 11px; color: #1a1a1a; line-height: 1.4; }
@@ -30,36 +30,51 @@
     </style>
 </head>
 <body>
+    @php
+        $locale = $locale ?? 'fr';
+        $money = $formatMoney ?? fn ($value) => number_format((float) $value, 0, '.', ' ');
+        $na = __('payslip.na');
+        $methodKey = 'payslip.method_'.($payroll->payment_method ?? '');
+        $methodLabel = trans()->has($methodKey) ? __($methodKey) : ($payroll->payment_method ?: $na);
+        $formatDays = function (float $days) use ($locale) {
+            $formatted = $locale === 'en'
+                ? number_format($days, 1, '.', '')
+                : number_format($days, 1, ',', '');
+            $sep = $locale === 'en' ? '.' : ',';
+
+            return rtrim(rtrim($formatted, '0'), $sep);
+        };
+    @endphp
     @if(!empty($logoDataUri))
         <div class="header-logo">
             <img src="{{ $logoDataUri }}" alt="Logo">
         </div>
     @endif
-    <div class="title">FICHE DE PAIE</div>
+    <div class="title">{{ __('payslip.heading') }}</div>
     <div class="period">
-        Période : {{ str_pad((string) $payroll->period_month, 2, '0', STR_PAD_LEFT) }}/{{ $payroll->period_year }}
+        {{ __('payslip.period') }} : {{ str_pad((string) $payroll->period_month, 2, '0', STR_PAD_LEFT) }}/{{ $payroll->period_year }}
     </div>
 
     <table class="row">
         <tr>
             <td>
                 <div class="box">
-                    <div class="box-title">ENTREPRISE</div>
-                    <div class="box-item"><span class="label">Nom :</span> {{ $settings->company_name ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">Propriétaire :</span> {{ $settings->owner_name ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">NIF :</span> {{ $settings->nif ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">STAT :</span> {{ $settings->stat ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">RCS :</span> {{ $settings->rcs ?? 'N/A' }}</div>
+                    <div class="box-title">{{ __('payslip.company') }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.name') }} :</span> {{ $settings->company_name ?? $na }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.owner') }} :</span> {{ $settings->owner_name ?? $na }}</div>
+                    <div class="box-item"><span class="label">NIF :</span> {{ $settings->nif ?? $na }}</div>
+                    <div class="box-item"><span class="label">STAT :</span> {{ $settings->stat ?? $na }}</div>
+                    <div class="box-item"><span class="label">RCS :</span> {{ $settings->rcs ?? $na }}</div>
                 </div>
             </td>
             <td>
                 <div class="box box-right">
-                    <div class="box-title">EMPLOYÉ</div>
-                    <div class="box-item"><span class="label">Nom :</span> {{ $employee->last_name ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">Prénom :</span> {{ $employee->first_name ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">Poste :</span> {{ $employee->position ?? 'N/A' }}</div>
-                    <div class="box-item"><span class="label">Matricule :</span> EMP-{{ str_pad((string) $employee->id, 5, '0', STR_PAD_LEFT) }}</div>
-                    <div class="box-item"><span class="label">Embauche :</span> {{ $employee->hire_date ? $employee->hire_date->format('d/m/Y') : 'N/A' }}</div>
+                    <div class="box-title">{{ __('payslip.employee') }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.name') }} :</span> {{ $employee->last_name ?? $na }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.first_name') }} :</span> {{ $employee->first_name ?? $na }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.position') }} :</span> {{ $employee->position ?? $na }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.staff_id') }} :</span> EMP-{{ str_pad((string) $employee->id, 5, '0', STR_PAD_LEFT) }}</div>
+                    <div class="box-item"><span class="label">{{ __('payslip.hire_date') }} :</span> {{ $employee->hire_date ? $employee->hire_date->format('d/m/Y') : $na }}</div>
                 </div>
             </td>
         </tr>
@@ -68,12 +83,12 @@
     <table class="lines">
         <thead>
             <tr>
-                <th style="width:6%;">N</th>
-                <th style="width:32%;">Désignation</th>
-                <th style="width:14%;">Base</th>
-                <th style="width:12%;">Taux</th>
-                <th style="width:18%;">Gain (Ar)</th>
-                <th style="width:18%;">Retenu (Ar)</th>
+                <th style="width:6%;">{{ __('payslip.number') }}</th>
+                <th style="width:32%;">{{ __('payslip.designation') }}</th>
+                <th style="width:14%;">{{ __('payslip.base') }}</th>
+                <th style="width:12%;">{{ __('payslip.rate') }}</th>
+                <th style="width:18%;">{{ __('payslip.gain') }}</th>
+                <th style="width:18%;">{{ __('payslip.withheld') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -81,46 +96,46 @@
                 <tr>
                     <td class="center">{{ $line['numero'] }}</td>
                     <td class="left">{{ $line['designation'] ?? '' }}</td>
-                    <td class="right">{{ number_format((float) $line['base'], 0, '.', ' ') }}</td>
+                    <td class="right">{{ $money((float) $line['base']) }}</td>
                     <td class="center">{{ $line['taux'] ?? '-' }}</td>
-                    <td class="right">{{ number_format((float) $line['gain'], 0, '.', ' ') }}</td>
-                    <td class="right">{{ number_format((float) $line['retenu'], 0, '.', ' ') }}</td>
+                    <td class="right">{{ $money((float) $line['gain']) }}</td>
+                    <td class="right">{{ $money((float) $line['retenu']) }}</td>
                 </tr>
             @endforeach
             <tr class="totals">
-                <td colspan="4" class="right">Salaire brut</td>
-                <td class="right">{{ number_format((float) $payroll->gross_salary, 0, '.', ' ') }}</td>
+                <td colspan="4" class="right">{{ __('payslip.gross') }}</td>
+                <td class="right">{{ $money((float) $payroll->gross_salary) }}</td>
                 <td class="right">-</td>
             </tr>
             <tr class="totals">
-                <td colspan="4" class="right">Total retenu</td>
+                <td colspan="4" class="right">{{ __('payslip.total_withheld') }}</td>
                 <td class="right">-</td>
-                <td class="right">{{ number_format((float) $payroll->total_retenu, 0, '.', ' ') }}</td>
+                <td class="right">{{ $money((float) $payroll->total_retenu) }}</td>
             </tr>
             <tr class="totals net">
-                <td colspan="4" class="right">NET À PAYER</td>
-                <td colspan="2" class="right">{{ number_format((float) $payroll->net_to_pay, 0, '.', ' ') }}</td>
+                <td colspan="4" class="right">{{ __('payslip.net') }}</td>
+                <td colspan="2" class="right">{{ $money((float) $payroll->net_to_pay) }}</td>
             </tr>
         </tbody>
     </table>
 
     <div class="payment" style="margin-bottom: 12px;">
-        <div class="box-title">CONGÉS DU MOIS</div>
+        <div class="box-title">{{ __('payslip.leaves_title') }}</div>
         @foreach($leaves as $leave)
             <div class="box-item">
                 <span class="label">{{ $leave['type_label'] }}:</span>
-                {{ rtrim(rtrim(number_format((float) ($leave['days'] ?? 0), 1, ',', ' '), '0'), ',') }}
+                {{ $formatDays((float) ($leave['days'] ?? 0)) }}
             </div>
         @endforeach
     </div>
 
     <div class="payment">
-        <div class="box-title">INFORMATIONS DE PAIEMENT</div>
-        <div class="box-item"><span class="label">Mode :</span> {{ $payroll->payment_method ?? 'N/A' }}</div>
-        <div class="box-item"><span class="label">Statut :</span> {{ $payroll->payment_status === 'paid' ? 'PAYÉ' : 'NON PAYÉ' }}</div>
-        <div class="box-item"><span class="label">Date paiement :</span> {{ $payroll->paid_at ? $payroll->paid_at->format('d/m/Y') : 'N/A' }}</div>
+        <div class="box-title">{{ __('payslip.payment_title') }}</div>
+        <div class="box-item"><span class="label">{{ __('payslip.mode') }} :</span> {{ $methodLabel }}</div>
+        <div class="box-item"><span class="label">{{ __('payslip.status') }} :</span> {{ $payroll->payment_status === 'paid' ? __('payslip.paid') : __('payslip.unpaid') }}</div>
+        <div class="box-item"><span class="label">{{ __('payslip.paid_on') }} :</span> {{ $payroll->paid_at ? $payroll->paid_at->format('d/m/Y') : $na }}</div>
         @if($payroll->notes)
-            <div class="box-item"><span class="label">Notes :</span> {{ $payroll->notes }}</div>
+            <div class="box-item"><span class="label">{{ __('payslip.notes') }} :</span> {{ $payroll->notes }}</div>
         @endif
     </div>
 </body>

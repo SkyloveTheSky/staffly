@@ -4,208 +4,231 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Admin;
-use Illuminate\Filesystem\FilesystemAdapter;
+use App\Models\User;
+use App\Services\Files\FileVault;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FileManagerController extends Controller
 {
+    public function __construct(private FileVault $vault) {}
+
     public function index(Request $request): Response
     {
         $admin = Admin::findOrFail(session('admin_id'));
-        $path = $this->normalize($request->query('path'));
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 80);
-        $disk = $this->disk();
+        $this->vault->ensureCompany();
 
-        if ($path !== '' && ! $disk->directoryExists($path) && ! $disk->exists($path)) {
-            $path = '';
+        $employees = User::query()
+            ->select('id', 'first_name', 'last_name', 'position')
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->get();
+
+        $view = $request->query('view', 'home');
+        if (! in_array($view, ['home', 'company', 'employee'], true)) {
+            $view = 'home';
         }
 
-        $needle = mb_strtolower($query);
-        $searching = $needle !== '';
-
-        $folderSources = $searching ? $disk->allDirectories($path) : $disk->directories($path);
-        $fileSources = $searching ? $disk->allFiles($path) : $disk->files($path);
-
-        $folders = collect($folderSources)
-            ->filter(fn (string $directory) => $needle === '' || str_contains(mb_strtolower(basename($directory)), $needle))
-            ->map(function (string $directory) use ($disk, $searching) {
-                $name = basename($directory);
-
-                return [
-                    'name' => $name,
-                    'path' => $directory,
-                    'type' => 'folder',
-                    'location' => $searching ? dirname($directory) : '',
-                    'items' => count($disk->files($directory)) + count($disk->directories($directory)),
-                ];
-            })
-            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
-            ->take(80)
-            ->values()
-            ->all();
-
-        $files = collect($fileSources)
-            ->reject(fn (string $file) => str_starts_with(basename($file), '.'))
-            ->filter(fn (string $file) => $needle === '' || str_contains(mb_strtolower(basename($file)), $needle))
-            ->map(function (string $file) use ($disk, $searching) {
-                $name = basename($file);
-                try {
-                    $mime = $disk->mimeType($file) ?: '';
-                } catch (\Throwable) {
-                    $mime = '';
-                }
-
-                return [
-                    'name' => $name,
-                    'path' => $file,
-                    'type' => 'file',
-                    'location' => $searching ? dirname($file) : '',
-                    'size' => $disk->size($file),
-                    'mime' => $mime,
-                    'modified' => $disk->lastModified($file),
-                    'url' => '/storage/'.ltrim($file, '/'),
-                    'preview' => str_starts_with($mime, 'image/'),
-                    'download' => route('admin.files.download', ['path' => $file]),
-                ];
-            })
-            ->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)
-            ->take(80)
-            ->values()
-            ->all();
-
-        $crumbs = [];
-        $acc = '';
-        foreach (array_filter(explode('/', $path)) as $part) {
-            $acc = $acc === '' ? $part : $acc.'/'.$part;
-            $crumbs[] = ['name' => $part, 'path' => $acc];
-        }
-
-        return Inertia::render('Admin/Files/Index', [
+        $payload = [
             'admin' => $admin,
-            'path' => $path,
-            'crumbs' => $crumbs,
-            'folders' => $folders,
-            'files' => $files,
-            'q' => $query,
-        ]);
+            'view' => $view,
+            'employees' => $employees,
+            'recent' => $this->vault->recent(),
+            'company_count' => $this->vault->countFiles(FileVault::COMPANY),
+            'selected_user' => null,
+            'area' => null,
+            'sections' => [],
+            'counts' => null,
+        ];
+
+        if ($view === 'company') {
+            $payload['sections'] = [[
+                'key' => FileVault::COMPANY,
+                'can_upload' => true,
+                'can_delete' => true,
+                'files' => $this->vault->listFiles(FileVault::COMPANY, 'admin.files.download'),
+            ]];
+        }
+
+        if ($view === 'employee') {
+            $user = User::query()->find($request->integer('user_id'));
+            if (! $user) {
+                $payload['view'] = 'home';
+            } else {
+                $this->vault->ensureEmployee($user);
+                $payload['selected_user'] = [
+                    'id' => $user->id,
+                    'first_name' => $user->first_name,
+                    'last_name' => $user->last_name,
+                ];
+                $area = $request->query('area');
+                if (! in_array($area, ['documents', 'photos', 'payrolls'], true)) {
+                    $area = null;
+                }
+                $payload['area'] = $area;
+                $payload['counts'] = [
+                    'documents' => $this->vault->countFiles($this->vault->employeeAreaPath($user, FileVault::HR))
+                        + $this->vault->countFiles($this->vault->employeeAreaPath($user, FileVault::DOCUMENTS)),
+                    'photos' => $this->vault->countFiles($this->vault->employeeAreaPath($user, FileVault::PHOTOS)),
+                    'payrolls' => $this->vault->countFiles($this->vault->employeeAreaPath($user, FileVault::PAYROLLS)),
+                ];
+
+                if ($area === 'documents') {
+                    $payload['sections'] = [
+                        [
+                            'key' => FileVault::HR,
+                            'can_upload' => true,
+                            'can_delete' => true,
+                            'files' => $this->vault->listFiles(
+                                $this->vault->employeeAreaPath($user, FileVault::HR),
+                                'admin.files.download'
+                            ),
+                        ],
+                        [
+                            'key' => FileVault::DOCUMENTS,
+                            'can_upload' => false,
+                            'can_delete' => true,
+                            'files' => $this->vault->listFiles(
+                                $this->vault->employeeAreaPath($user, FileVault::DOCUMENTS),
+                                'admin.files.download'
+                            ),
+                        ],
+                    ];
+                } elseif ($area === 'photos') {
+                    $payload['sections'] = [[
+                        'key' => FileVault::PHOTOS,
+                        'can_upload' => true,
+                        'can_delete' => true,
+                        'files' => $this->vault->listFiles(
+                            $this->vault->employeeAreaPath($user, FileVault::PHOTOS),
+                            'admin.files.download'
+                        ),
+                    ]];
+                } elseif ($area === 'payrolls') {
+                    $payload['sections'] = [[
+                        'key' => FileVault::PAYROLLS,
+                        'can_upload' => false,
+                        'can_delete' => false,
+                        'files' => $this->vault->listFiles(
+                            $this->vault->employeeAreaPath($user, FileVault::PAYROLLS),
+                            'admin.files.download'
+                        ),
+                    ]];
+                }
+            }
+        }
+
+        return Inertia::render('Admin/Files/Index', $payload);
     }
 
-    public function mkdir(Request $request): RedirectResponse
+    public function mkdir(): RedirectResponse
     {
-        $validated = $request->validate([
-            'path' => ['nullable', 'string', 'max:500'],
-            'name' => ['required', 'string', 'max:80', 'regex:/^[\pL\pN][\pL\pN ._-]*$/u'],
-        ]);
-
-        $parent = $this->normalize($validated['path'] ?? '');
-        $name = trim($validated['name']);
-        $target = $parent === '' ? $name : $parent.'/'.$name;
-        $disk = $this->disk();
-
-        if ($disk->exists($target) || $disk->directoryExists($target)) {
-            return back()->withErrors(['name' => 'Ce dossier existe déjà.']);
-        }
-
-        $disk->makeDirectory($target);
-
-        return redirect()->route('admin.files.index', ['path' => $parent])
-            ->with('success', 'Dossier créé.');
+        return back()->withErrors(['name' => __('files.folder_forbidden')]);
     }
 
     public function upload(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'path' => ['nullable', 'string', 'max:500'],
+            'view' => ['required', 'in:company,employee'],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'section' => ['required', 'in:company,hr,images'],
             'file' => ['required', 'file', 'max:10240', 'mimes:jpg,jpeg,png,gif,webp,pdf,doc,docx,xls,xlsx,csv,txt,zip'],
         ]);
 
-        $parent = $this->normalize($validated['path'] ?? '');
-        $file = $request->file('file');
-        $name = $this->safeName($file->getClientOriginalName());
-        $disk = $this->disk();
+        $admin = Admin::find(session('admin_id'));
+        $section = $validated['section'];
+        $user = null;
+        $directory = FileVault::COMPANY;
 
-        $disk->putFileAs($parent, $file, $name);
+        if ($validated['view'] === 'company') {
+            abort_unless($section === FileVault::COMPANY, 403);
+            $this->vault->ensureCompany();
+        } else {
+            $user = User::query()->findOrFail($validated['user_id'] ?? 0);
+            abort_unless(in_array($section, [FileVault::HR, FileVault::PHOTOS], true), 403);
+            $directory = $this->vault->employeeAreaPath($user, $section);
+        }
 
-        return redirect()->route('admin.files.index', ['path' => $parent])
-            ->with('success', $name.' a été envoyé.');
+        $name = $this->vault->store($directory, $request->file('file'));
+        $path = $directory.'/'.$name;
+        $this->vault->recordUpload(
+            'admin',
+            $admin?->id,
+            $this->vault->adminActorName($admin),
+            $user?->id,
+            $path,
+            $section,
+        );
+
+        if ($user && in_array($section, [FileVault::HR, FileVault::PHOTOS], true)) {
+            $this->vault->notifyEmployeeOfDeposit($user, $name);
+        }
+
+        return $this->backToView($validated['view'], $user, $section)
+            ->with('success', __('files.uploaded', ['name' => $name]));
     }
 
     public function destroy(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'path' => ['required', 'string', 'max:500'],
+            'view' => ['nullable', 'in:home,company,employee'],
+            'user_id' => ['nullable', 'integer'],
+            'area' => ['nullable', 'string', 'max:32'],
         ]);
 
-        $path = $this->normalize($validated['path']);
-        if ($path === '') {
-            return back()->withErrors(['path' => 'Impossible de supprimer la racine.']);
+        $path = $this->vault->normalize($validated['path']);
+        abort_if($this->vault->isPayrollPath($path), 403);
+
+        $allowed = $this->vault->isCompanyPath($path);
+        $user = null;
+        if (! $allowed && isset($validated['user_id'])) {
+            $user = User::query()->find($validated['user_id']);
+            $allowed = $user && $this->vault->employeeOwnsPath($user, $path);
         }
+        abort_unless($allowed, 403);
 
-        $disk = $this->disk();
-        $parent = dirname($path);
-        $parent = $parent === '.' ? '' : $parent;
+        $this->vault->deleteFile($path);
 
-        if ($disk->directoryExists($path)) {
-            $disk->deleteDirectory($path);
-        } elseif ($disk->exists($path)) {
-            $disk->delete($path);
-        }
+        $view = $validated['view'] ?? 'home';
+        $area = $validated['area'] ?? null;
 
-        return redirect()->route('admin.files.index', ['path' => $parent])
-            ->with('success', 'Élément supprimé.');
+        return $this->redirectAfter($view, $user, $area)
+            ->with('success', __('files.deleted'));
     }
 
     public function download(Request $request): StreamedResponse
     {
-        $path = $this->normalize($request->query('path'));
-        $disk = $this->disk();
+        $path = $this->vault->normalize($request->query('path'));
+        abort_unless($this->vault->isCompanyPath($path) || str_starts_with($path, 'employees/'), 403);
 
-        abort_unless($path !== '' && $disk->exists($path), 404);
-
-        return $disk->download($path);
+        return $this->vault->download($path);
     }
 
-    private function disk(): FilesystemAdapter
+    private function backToView(string $view, ?User $user, string $section): RedirectResponse
     {
-        $disk = Storage::disk('public');
+        $area = match ($section) {
+            FileVault::HR => 'documents',
+            FileVault::PHOTOS => 'photos',
+            default => null,
+        };
 
-        if (! $disk instanceof FilesystemAdapter) {
-            abort(500, 'Le disque public est indisponible.');
-        }
-
-        return $disk;
+        return $this->redirectAfter($view, $user, $area);
     }
 
-    private function normalize(?string $path): string
+    private function redirectAfter(string $view, ?User $user, ?string $area): RedirectResponse
     {
-        $path = str_replace('\\', '/', (string) $path);
-        $path = trim($path, '/');
-        if ($path === '' || $path === '.') {
-            return '';
+        $query = ['view' => $view];
+        if ($user) {
+            $query['user_id'] = $user->id;
+        }
+        if ($area) {
+            $query['area'] = $area;
         }
 
-        $parts = [];
-        foreach (explode('/', $path) as $part) {
-            if ($part === '' || $part === '.') {
-                continue;
-            }
-            abort_if($part === '..', 403);
-            $parts[] = $part;
-        }
-
-        return implode('/', $parts);
-    }
-
-    private function safeName(string $name): string
-    {
-        $name = basename(str_replace('\\', '/', $name));
-        $name = preg_replace('/[^\pL\pN ._-]+/u', '-', $name) ?: 'fichier';
-
-        return trim($name, '.-') ?: 'fichier';
+        return redirect()->route('admin.files.index', $query);
     }
 }

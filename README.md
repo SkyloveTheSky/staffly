@@ -43,55 +43,73 @@ L’interface est disponible en français et en anglais. Le français est la lan
 
 - PHP 8.3 ou supérieur
 - Composer
-- Node.js 18 ou supérieur
-- SQLite ou MySQL
+- PDO avec `pdo_sqlite` ou `pdo_mysql`
+- Extensions PHP : `ctype`, `fileinfo`, `mbstring`, `openssl`, `tokenizer`, `xml` et `dom`
+- SQLite ou MySQL/MariaDB
+- Node.js 20.19+ ou 22.12+ uniquement pour compiler les assets depuis les sources
 
-## Installation
+## Installation sur un serveur
 
-1. Cloner le dépôt et se placer dans le projet.
+1. Télécharger le projet sur le serveur et installer les dépendances PHP. Pour un déploiement depuis les sources :
 
 ```
 git clone https://github.com/SkyloveTheSky/management_laravel.git
 cd management_laravel
+composer install --no-dev --optimize-autoloader
 ```
 
-2. Installer les dépendances PHP et JavaScript.
+Si les assets compilés ne sont pas fournis, les générer avant le déploiement :
+
+```
+npm ci
+npm run build
+```
+
+Node.js n’est pas nécessaire pour faire fonctionner l’application après cette étape.
+
+2. Configurer le serveur web pour que la racine du site pointe vers le dossier `public/` du projet, et non vers sa racine. Le processus PHP doit pouvoir écrire dans `storage/`, `bootstrap/cache/` et créer le fichier `.env` à la racine du projet. Utiliser HTTPS en production.
+
+3. Ouvrir le site dans un navigateur. Au premier accès, l’application crée un `.env` avec une clé unique et des paramètres de démarrage sûrs, puis redirige vers `/install`.
+
+4. Dans l’assistant, choisir SQLite ou une base MySQL/MariaDB vide, puis renseigner l’entreprise et le premier compte administrateur. L’assistant vérifie les prérequis, exécute les migrations et verrouille l’installation. Il ne lance pas les seeders de démonstration.
+
+L’installation ne doit pas être faite dans une base déjà utilisée. Après l’installation, les routes `/install` ne sont plus accessibles. Conserver `.env` hors de la racine web et ne pas le publier.
+
+### Exemple Apache
+
+Dans le VirtualHost, le `DocumentRoot` doit viser `public/` :
+
+```apache
+DocumentRoot /var/www/management/public
+<Directory /var/www/management/public>
+    AllowOverride All
+    Require all granted
+</Directory>
+```
+
+### Développement local
+
+Pour travailler sur le code, installer aussi les dépendances de développement :
 
 ```
 composer install
-npm install
-```
-
-3. Copier le fichier d’environnement et générer la clé d’application.
-
-```
-cp .env.example .env
-php artisan key:generate
-```
-
-4. Renseigner la base de données dans le fichier `.env` (SQLite par défaut, ou MySQL).
-
-5. Exécuter les migrations, puis le seeder si des données de démonstration sont nécessaires.
-
-```
-php artisan migrate
-php artisan db:seed
-```
-
-6. Démarrer le serveur PHP et le bundler Vite.
-
-```
-php artisan serve
+npm ci
 npm run dev
 ```
 
-L’application est alors disponible à l’adresse http://127.0.0.1:8000.
+Le serveur PHP peut être lancé avec `php artisan serve`. La première visite ouvre le même assistant `/install`. Les seeders sont réservés aux environnements `local` et `testing` ; ne pas exécuter `php artisan db:seed` en production.
 
-Connexion administrateur : `/admin/login`. Connexion employé : `/login`.
+Après l’installation, connexion administrateur : `/admin/login`. Connexion employé : `/login`.
 
 ## Planification
 
-La commande `agenda:remind` notifie les administrateurs des événements du jour. Elle est planifiée toutes les heures. En local, lancer le planificateur Laravel (`php artisan schedule:work`) ou exécuter la commande à la main.
+La commande `agenda:remind` notifie les administrateurs des événements du jour. En production, configurer le cron Laravel :
+
+```
+* * * * * cd /var/www/management && php artisan schedule:run >> /dev/null 2>&1
+```
+
+En local, lancer `php artisan schedule:work` ou exécuter la commande à la main.
 
 ## Tests
 

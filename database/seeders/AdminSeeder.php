@@ -14,13 +14,21 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        Admin::create([
-            'name_admin'        => 'Brandon',
-            'first_name_admin'  => 'Villanova',
-            'email_admin'       => 'brandonvillanova2@gmail.com',
-            'password_admin'    => '@Raveculture2025',
-            'post_admin'        => 'Développeur',
-            'number_phone_admin'=> '+261344777658',
-        ]);
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('Aucun administrateur de démonstration ne sera créé hors des environnements local et test.');
+
+            return;
+        }
+
+        Admin::query()->firstOrCreate(
+            ['email_admin' => env('DEMO_ADMIN_EMAIL', 'admin@example.test')],
+            [
+                'name_admin' => 'Demo',
+                'first_name_admin' => 'Admin',
+                'password_admin' => env('DEMO_ADMIN_PASSWORD', 'password'),
+                'post_admin' => 'Démo',
+                'number_phone_admin' => '000000000',
+            ]
+        );
     }
 }

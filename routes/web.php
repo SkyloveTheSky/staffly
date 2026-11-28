@@ -24,8 +24,15 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\DashboardChartController;
 use App\Http\Controllers\Admin\EntrepriseWidgetController;
 use App\Http\Controllers\Admin\EmployeWidgetController;
+use App\Http\Controllers\InstallerController;
 
 use Inertia\Inertia;
+
+Route::prefix('install')->name('installer.')->middleware('throttle:10,1')->group(function () {
+    Route::get('/', [InstallerController::class, 'index'])->name('index');
+    Route::post('/', [InstallerController::class, 'store'])->name('store');
+    Route::get('/complete', [InstallerController::class, 'complete'])->name('complete');
+});
 
 Route::get('/locale/{locale}', [LocaleController::class, 'update'])->name('locale.update');
 

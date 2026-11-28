@@ -19,6 +19,12 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            $this->command?->warn('Les données de démonstration sont désactivées hors des environnements local et test.');
+
+            return;
+        }
+
         $admin = Admin::query()->first();
         if (! $admin) {
             $this->command?->warn('Aucun admin trouvé. Lancez d’abord AdminSeeder.');
@@ -53,6 +59,7 @@ class DemoDataSeeder extends Seeder
             if (Schema::hasColumn('company_settings', 'overtime_types')) {
                 $payload['overtime_types'] = OvertimeTypes::defaults();
             }
+            $payload = array_merge($payload, $this->demoWorkplacePayload());
             CompanySetting::query()->create($payload);
 
             return;
@@ -71,7 +78,31 @@ class DemoDataSeeder extends Seeder
             'stat' => $settings->stat ?: '32101 11 2020 0 12345',
             'rcs' => $settings->rcs ?: '2020 B 00123',
         ], fn ($value) => $value !== null && $value !== ''));
+
+        if ($settings->attendance_latitude === null || $settings->attendance_longitude === null) {
+            $settings->fill($this->demoWorkplacePayload());
+        }
+
         $settings->save();
+    }
+
+    /**
+     * @return array<string, float|int>
+     */
+    private function demoWorkplacePayload(): array
+    {
+        $payload = [];
+        if (Schema::hasColumn('company_settings', 'attendance_latitude')) {
+            $payload['attendance_latitude'] = -18.8884307;
+        }
+        if (Schema::hasColumn('company_settings', 'attendance_longitude')) {
+            $payload['attendance_longitude'] = 47.551682;
+        }
+        if (Schema::hasColumn('company_settings', 'attendance_radius_m')) {
+            $payload['attendance_radius_m'] = 50;
+        }
+
+        return $payload;
     }
 
     /**

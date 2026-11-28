@@ -1,5 +1,6 @@
 const ICONS = {
     add: "/assets/icon/add.svg",
+    back: "/assets/icon/back.svg",
     delete: "/assets/icon/delete.svg",
     edit: "/assets/icon/edit.svg",
     close: "/assets/icon/close.svg",

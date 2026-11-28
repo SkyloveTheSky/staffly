@@ -7,6 +7,7 @@ import ConfirmDialog from "@/Components/ConfirmDialog";
 import HeaderTools from "@/Components/HeaderTools";
 import IconButton from "@/Components/IconButton";
 import EmployeePicker from "@/Components/EmployeePicker";
+import PayslipPdfButtons from "@/Components/PayslipPdfButtons";
 import ScientificCalculator from "@/Components/Admin/ScientificCalculator";
 import { useSidebar } from "@/hooks/useSidebar";
 import { monthShortLabels, useDateLocale, useLocale, useT } from "@/i18n";
@@ -125,13 +126,17 @@ export default function Index({ admin, payrolls, employees, filters = {}, covere
         setData("period_month_years", [...selected, value]);
     };
 
-    const askAssistant = async (e) => {
-        e.preventDefault();
-        if (!question.trim()) return;
+    const askMessage = async (text) => {
+        const message = String(text ?? "").trim();
+        if (!message) return;
+        setQuestion(message);
         setAsking(true);
         try {
             const csrf = decodeURIComponent((document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || "");
-            const response = await axios.post(route("admin.payrolls.assistant"), { message: question }, {
+            const response = await axios.post(route("admin.payrolls.assistant"), {
+                message,
+                period: filters.period || currentMonth,
+            }, {
                 headers: { "X-XSRF-TOKEN": csrf },
             });
             setAssistant(response.data);
@@ -145,9 +150,18 @@ export default function Index({ admin, payrolls, employees, filters = {}, covere
         }
     };
 
+    const askAssistant = async (e) => {
+        e.preventDefault();
+        await askMessage(question);
+    };
+
     const runAssistantAction = (action) => {
         if (action.type === "filter_unpaid") {
             applyFilters({ period: action.period, filter_status: "unpaid" });
+            return;
+        }
+        if (action.type === "filter_employee") {
+            applyFilters({ period: action.period, filter_user_id: String(action.user_id || ""), filter_status: "all" });
             return;
         }
         if (action.type === "generate_missing") {
@@ -171,8 +185,27 @@ export default function Index({ admin, payrolls, employees, filters = {}, covere
     const buildLines = (payroll) => {
         const rows = [
             { designation: t("admin.payroll.baseSalary"), base: payroll.base_salary, taux: t("common.dash"), gain: payroll.base_salary, retenu: 0 },
-            { designation: t("admin.payroll.bonusLine"), base: payroll.base_salary, taux: t("common.dash"), gain: payroll.prime_amount || 0, retenu: 0 },
         ];
+        const unpaidDays = Number(payroll.unpaid_leave_days || 0);
+        const unpaidAmount = Number(payroll.unpaid_leave_amount || 0);
+        if (unpaidDays > 0 || unpaidAmount > 0) {
+            rows.push({
+                designation: t("admin.payroll.unpaidLeaveLine", {
+                    days: unpaidDays.toLocaleString(dateLoc, { maximumFractionDigits: 1 }),
+                }),
+                base: payroll.base_salary,
+                taux: t("common.dash"),
+                gain: 0,
+                retenu: unpaidAmount,
+            });
+        }
+        rows.push({
+            designation: t("admin.payroll.bonusLine"),
+            base: payroll.base_salary,
+            taux: t("common.dash"),
+            gain: payroll.prime_amount || 0,
+            retenu: 0,
+        });
         const otLines = Array.isArray(payroll.overtime_lines) ? payroll.overtime_lines : [];
         if (otLines.length > 0) {
             otLines.forEach((line) => {
@@ -454,7 +487,11 @@ export default function Index({ admin, payrolls, employees, filters = {}, covere
                                                     variant="muted"
                                                     onClick={() => router.visit(route("admin.payrolls.edit", payroll.id))}
                                                 />
-                                                <button onClick={() => window.open(route("admin.payrolls.pdf", payroll.id), "_blank")} style={styles.pdfButton}>PDF</button>
+                                                <PayslipPdfButtons
+                                                    routeName="admin.payrolls.pdf"
+                                                    payrollId={payroll.id}
+                                                    buttonStyle={styles.pdfButton}
+                                                />
                                                 <IconButton
                                                     icon="delete"
                                                     label={t("common.delete")}
@@ -550,6 +587,25 @@ export default function Index({ admin, payrolls, employees, filters = {}, covere
                                 ))}
                             </div>
                         )}
+                        <div style={styles.chipRow}>
+                            {[
+                                t("admin.payroll.assistantChipSummary"),
+                                t("admin.payroll.assistantChipUnpaid"),
+                                t("admin.payroll.assistantChipLeave"),
+                                t("admin.payroll.assistantChipOvertime"),
+                                t("admin.payroll.assistantChipMissing"),
+                            ].map((chip) => (
+                                <button
+                                    key={chip}
+                                    type="button"
+                                    style={styles.chip}
+                                    disabled={asking}
+                                    onClick={() => askMessage(chip)}
+                                >
+                                    {chip}
+                                </button>
+                            ))}
+                        </div>
                         <form onSubmit={askAssistant} style={styles.assistantRow}>
                             <input
                                 value={question}
@@ -619,6 +675,8 @@ const styles = {
     formCard: { background: "white", borderRadius: "12px", marginBottom: "24px", border: "1px solid #e2e8f0", padding: "20px" },
     assistantRow: { display: "flex", gap: "8px", alignItems: "center" },
     assistantReply: { margin: "0 0 8px", fontSize: "13px", color: "#e2e8f0", lineHeight: 1.45 },
+    chipRow: { display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: "10px" },
+    chip: { padding: "5px 8px", background: "#2d3748", color: "#e2e8f0", border: "1px solid #4a5568", borderRadius: "999px", cursor: "pointer", fontSize: "11px", fontWeight: 600 },
     suggestButton: { marginRight: "8px", marginTop: "4px", padding: "6px 10px", background: "#2d3748", color: "white", border: "1px solid #4a5568", borderRadius: "8px", cursor: "pointer", fontSize: "12px" },
     floatBar: {
         background: "#1a202c",

@@ -354,7 +354,7 @@ class Inbox
 
         if (Schema::hasColumn('platform_notifications', 'dedupe_key')) {
             if (is_string($dedupeKey) && $dedupeKey !== '') {
-                $already = PlatformNotification::query()->where('dedupe_key', $dedupeKey)->exists();
+                $already = PlatformNotification::withTrashed()->where('dedupe_key', $dedupeKey)->exists();
                 if ($already) {
                     return;
                 }

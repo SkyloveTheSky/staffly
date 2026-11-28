@@ -1,76 +1,57 @@
-import { Head, router, usePage } from "@inertiajs/react";
-import { useEffect, useRef, useState } from "react";
+import { Head, Link, router, usePage } from "@inertiajs/react";
+import { useRef, useState } from "react";
 import BrandMark from "@/Components/BrandMark";
 import ConfirmDialog from "@/Components/ConfirmDialog";
+import EmployeePicker from "@/Components/EmployeePicker";
+import { FileGrid, FilePreview } from "@/Components/FileGrid";
 import HeaderTools from "@/Components/HeaderTools";
-import IconButton from "@/Components/IconButton";
 import Sidebar from "@/Components/Admin/Sidebar";
 import { colors } from "@/config/colors";
 import { useSidebar } from "@/hooks/useSidebar";
-import { useT } from "@/i18n";
+import { useDateLocale, useT } from "@/i18n";
 
-export default function Index({ admin, path = "", crumbs = [], folders = [], files = [], q = "" }) {
+export default function Index({
+    admin,
+    view = "home",
+    employees = [],
+    recent = [],
+    company_count = 0,
+    selected_user = null,
+    area = null,
+    sections = [],
+    counts = null,
+}) {
     const t = useT();
+    const dateLoc = useDateLocale();
     const page = usePage().props;
     const flash = page.flash || {};
     const errors = page.errors || {};
-    const folderList = Array.isArray(folders) ? folders : Object.values(folders || {});
-    const fileList = Array.isArray(files) ? files : Object.values(files || {});
     const { isOpen, setIsOpen, offset } = useSidebar();
-    const [folderName, setFolderName] = useState("");
-    const [query, setQuery] = useState(q || "");
+    const [pickedId, setPickedId] = useState(selected_user?.id ? String(selected_user.id) : "");
     const [preview, setPreview] = useState(null);
     const [pendingDelete, setPendingDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const fileInput = useRef(null);
+    const [uploadSection, setUploadSection] = useState(null);
 
-    useEffect(() => {
-        setQuery(q || "");
-    }, [q, path]);
-
-    useEffect(() => {
-        const next = query.trim();
-        const current = (q || "").trim();
-        if (next === current) return undefined;
-        const timer = setTimeout(() => {
-            router.get(route("admin.files.index"), {
-                ...(path ? { path } : {}),
-                ...(next ? { q: next } : {}),
-            }, { preserveState: true, preserveScroll: true, replace: true });
-        }, 350);
-        return () => clearTimeout(timer);
-    }, [query, path, q]);
-
-    const openPath = (next = "") => {
-        router.get(route("admin.files.index"), next ? { path: next } : {}, { preserveState: true });
-    };
-
-    const createFolder = (e) => {
-        e.preventDefault();
-        if (!folderName.trim()) return;
-        router.post(route("admin.files.mkdir"), { path, name: folderName.trim() }, {
-            preserveScroll: true,
-            onSuccess: () => setFolderName(""),
-        });
-    };
+    const employeeUrl = (userId, nextArea) => route("admin.files.index", {
+        view: "employee",
+        user_id: userId,
+        ...(nextArea ? { area: nextArea } : {}),
+    });
 
     const uploadFile = (e) => {
         const file = e.target.files?.[0];
-        if (!file) return;
-        router.post(route("admin.files.upload"), { path, file }, {
+        if (!file || !uploadSection) return;
+        const payload = { view: view === "company" ? "company" : "employee", section: uploadSection, file };
+        if (selected_user?.id) payload.user_id = selected_user.id;
+        router.post(route("admin.files.upload"), payload, {
             forceFormData: true,
             preserveScroll: true,
             onFinish: () => {
                 if (fileInput.current) fileInput.current.value = "";
+                setUploadSection(null);
             },
-        });
-    };
-
-    const removeItem = (item, isFolder) => {
-        setPendingDelete({
-            path: item.path,
-            isFolder,
-            name: item.name,
         });
     };
 
@@ -78,13 +59,39 @@ export default function Index({ admin, path = "", crumbs = [], folders = [], fil
         if (!pendingDelete) return;
         setDeleting(true);
         router.delete(route("admin.files.destroy"), {
-            data: { path: pendingDelete.path },
+            data: {
+                path: pendingDelete.path,
+                view,
+                user_id: selected_user?.id || "",
+                area: area || "",
+            },
             preserveScroll: true,
             onFinish: () => {
                 setDeleting(false);
                 setPendingDelete(null);
             },
         });
+    };
+
+    const formatWhen = (value) => {
+        if (!value) return t("common.dash");
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return t("common.dash");
+        return new Intl.DateTimeFormat(dateLoc, { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
+    };
+
+    const recentPlace = (item) => {
+        const areaLabel = t(`admin.files.area_${item.area}`);
+        if (item.user_name) return `${item.user_name} · ${areaLabel}`;
+        return areaLabel;
+    };
+
+    const sectionCopy = {
+        company: { title: t("admin.files.company"), help: t("admin.files.companyHelp") },
+        hr: { title: t("admin.files.givenToEmployee"), help: t("admin.files.givenHelp") },
+        documents: { title: t("admin.files.receivedFromEmployee"), help: t("admin.files.receivedHelp") },
+        images: { title: t("admin.files.photos"), help: t("admin.files.photosHelp") },
+        payrolls: { title: t("admin.files.payrolls"), help: t("admin.files.payrollsHelp") },
     };
 
     return (
@@ -102,120 +109,121 @@ export default function Index({ admin, path = "", crumbs = [], folders = [], fil
                 </div>
 
                 {flash?.success && <p style={styles.success}>{flash.success}</p>}
-                {errors?.name && <p style={styles.error}>{errors.name}</p>}
                 {errors?.file && <p style={styles.error}>{errors.file}</p>}
-                {errors?.path && <p style={styles.error}>{errors.path}</p>}
+                {errors?.name && <p style={styles.error}>{errors.name}</p>}
 
-                <div style={styles.toolbar}>
-                    <nav style={styles.crumbs}>
-                        <button type="button" style={styles.crumb} onClick={() => openPath("")}>{t("admin.files.root")}</button>
-                        {crumbs.map((crumb) => (
-                            <span key={crumb.path} style={styles.crumbWrap}>
-                                <span style={styles.sep}>/</span>
-                                <button type="button" style={styles.crumb} onClick={() => openPath(crumb.path)}>
-                                    {crumb.name}
-                                </button>
-                            </span>
-                        ))}
-                    </nav>
-                    <input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={t("admin.files.search")}
-                        style={styles.search}
-                    />
-                    <div style={styles.actions}>
-                        <form onSubmit={createFolder} style={styles.folderForm}>
-                            <input
-                                value={folderName}
-                                onChange={(e) => setFolderName(e.target.value)}
-                                placeholder={t("admin.files.newFolder")}
-                                style={styles.input}
+                {view === "home" && (
+                    <div style={styles.homeGrid}>
+                        <section style={styles.homeCard}>
+                            <h2 style={styles.cardTitle}>{t("admin.files.byEmployee")}</h2>
+                            <p style={styles.help}>{t("admin.files.byEmployeeHelp")}</p>
+                            <EmployeePicker
+                                employees={employees}
+                                value={pickedId}
+                                onChange={setPickedId}
+                                allowEmpty={false}
                             />
-                            <IconButton
-                                icon="add"
-                                label={t("admin.files.createFolder")}
-                                variant="primary"
-                                type="submit"
-                                showLabel
-                                size={38}
-                            />
-                        </form>
-                        <button type="button" style={styles.secondary} onClick={() => fileInput.current?.click()}>
-                            {t("files.upload")}
-                        </button>
-                        <input ref={fileInput} type="file" hidden onChange={uploadFile} />
-                    </div>
-                </div>
-
-                {folderList.length === 0 && fileList.length === 0 ? (
-                    <div style={styles.empty}>{q ? t("files.noResults") : t("files.empty")}</div>
-                ) : (
-                    <div className="app-cards" style={styles.grid}>
-                        {folderList.map((folder) => (
-                            <div key={folder.path} style={styles.card}>
-                                <button type="button" style={styles.cardMain} onClick={() => openPath(folder.path)}>
-                                    <img src="/assets/icon/file-manager.svg" alt="" style={styles.folderIcon} />
-                                    <span style={styles.cardName}>{folder.name}</span>
-                                    <span style={styles.meta}>
-                                        {folder.location && folder.location !== "." ? `${folder.location} · ` : ""}
-                                        {t("files.items", { count: folder.items })}
-                                    </span>
+                            {pickedId ? (
+                                <Link href={employeeUrl(pickedId)} style={styles.primary}>
+                                    {t("admin.files.open")}
+                                </Link>
+                            ) : (
+                                <button type="button" style={{ ...styles.primary, opacity: 0.5, cursor: "not-allowed" }} disabled>
+                                    {t("admin.files.open")}
                                 </button>
-                                <button type="button" style={styles.delete} onClick={() => removeItem(folder, true)}>
-                                    {t("common.delete")}
-                                </button>
-                            </div>
-                        ))}
-                        {fileList.map((file) => (
-                            <div key={file.path} style={styles.card}>
-                                <button
-                                    type="button"
-                                    style={styles.cardMain}
-                                    onClick={() => (file.preview ? setPreview(file) : window.open(file.download))}
-                                >
-                                    {file.preview ? (
-                                        <img src={file.url} alt="" style={styles.thumb} />
-                                    ) : (
-                                        <div style={styles.fileBadge}>{ext(file.name)}</div>
-                                    )}
-                                    <span style={styles.cardName}>{file.name}</span>
-                                    <span style={styles.meta}>
-                                        {file.location && file.location !== "." ? `${file.location} · ` : ""}
-                                        {formatSize(file.size, t)}
-                                    </span>
-                                </button>
-                                <div style={styles.cardActions}>
-                                    <a href={file.download} style={styles.link}>{t("files.download")}</a>
-                                    <button type="button" style={styles.delete} onClick={() => removeItem(file, false)}>
-                                        {t("common.delete")}
-                                    </button>
-                                </div>
-                            </div>
-                        ))}
+                            )}
+                        </section>
+                        <section style={styles.homeCard}>
+                            <h2 style={styles.cardTitle}>{t("admin.files.company")}</h2>
+                            <p style={styles.help}>{t("admin.files.companyHelp")}</p>
+                            <p style={styles.meta}>{t("admin.files.fileCount", { count: company_count })}</p>
+                            <Link href={route("admin.files.index", { view: "company" })} style={styles.primary}>
+                                {t("admin.files.open")}
+                            </Link>
+                        </section>
+                        <section style={styles.homeCard}>
+                            <h2 style={styles.cardTitle}>{t("admin.files.recent")}</h2>
+                            {recent.length === 0 ? (
+                                <p style={styles.help}>{t("admin.files.recentEmpty")}</p>
+                            ) : (
+                                <ul style={styles.recentList}>
+                                    {recent.map((item) => (
+                                        <li key={item.id} style={styles.recentItem}>
+                                            <a href={item.download} style={styles.recentName}>{item.name}</a>
+                                            <span style={styles.meta}>
+                                                {recentPlace(item)} · {t("admin.files.by", { name: item.actor_name })} · {formatWhen(item.created_at)}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            )}
+                        </section>
                     </div>
                 )}
-            </div>
 
-            {preview && (
-                <div style={styles.overlay} onClick={() => setPreview(null)}>
-                    <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
-                        <img src={preview.url} alt={preview.name} style={styles.previewImg} />
-                        <p style={styles.cardName}>{preview.name}</p>
-                        <button type="button" style={styles.secondary} onClick={() => setPreview(null)}>
-                            {t("common.close")}
-                        </button>
-                    </div>
-                </div>
-            )}
+                {view === "company" && (
+                    <>
+                        <BackLink href={route("admin.files.index")} label={t("admin.files.back")} />
+                        <Section
+                            copy={sectionCopy.company}
+                            section={sections[0]}
+                            onUpload={() => { setUploadSection("company"); fileInput.current?.click(); }}
+                            onPreview={setPreview}
+                            onDelete={setPendingDelete}
+                        />
+                    </>
+                )}
+
+                {view === "employee" && selected_user && (
+                    <>
+                        <BackLink
+                            href={area ? employeeUrl(selected_user.id) : route("admin.files.index")}
+                            label={t("admin.files.back")}
+                        />
+                        <h2 style={styles.person}>
+                            {selected_user.first_name} {selected_user.last_name}
+                        </h2>
+                        {!area && (
+                            <div style={styles.shortcutGrid}>
+                                <Shortcut
+                                    title={t("admin.files.documents")}
+                                    count={counts?.documents || 0}
+                                    href={employeeUrl(selected_user.id, "documents")}
+                                    t={t}
+                                />
+                                <Shortcut
+                                    title={t("admin.files.photos")}
+                                    count={counts?.photos || 0}
+                                    href={employeeUrl(selected_user.id, "photos")}
+                                    t={t}
+                                />
+                                <Shortcut
+                                    title={t("admin.files.payrolls")}
+                                    count={counts?.payrolls || 0}
+                                    href={employeeUrl(selected_user.id, "payrolls")}
+                                    t={t}
+                                />
+                            </div>
+                        )}
+                        {area && sections.map((section) => (
+                            <Section
+                                key={section.key}
+                                copy={sectionCopy[section.key] || { title: section.key, help: "" }}
+                                section={section}
+                                onUpload={() => { setUploadSection(section.key); fileInput.current?.click(); }}
+                                onPreview={setPreview}
+                                onDelete={setPendingDelete}
+                            />
+                        ))}
+                    </>
+                )}
+                <input ref={fileInput} type="file" hidden onChange={uploadFile} />
+            </div>
+            <FilePreview file={preview} onClose={() => setPreview(null)} />
             <ConfirmDialog
                 show={!!pendingDelete}
-                title={pendingDelete?.isFolder ? t("files.deleteFolderTitle") : t("files.deleteFileTitle")}
-                message={
-                    pendingDelete?.isFolder
-                        ? t("files.deleteFolderBody", { name: pendingDelete.name })
-                        : t("files.deleteFileBody", { name: pendingDelete?.name })
-                }
+                title={t("files.deleteFileTitle")}
+                message={t("files.deleteFileBody", { name: pendingDelete?.name })}
                 processing={deleting}
                 onConfirm={confirmDelete}
                 onClose={() => !deleting && setPendingDelete(null)}
@@ -224,21 +232,47 @@ export default function Index({ admin, path = "", crumbs = [], folders = [], fil
     );
 }
 
-function ext(name) {
-    const part = name.split(".").pop();
-    return (part || "FILE").slice(0, 4).toUpperCase();
+function BackLink({ href, label }) {
+    return (
+        <Link href={href} aria-label={label} title={label} style={styles.back}>
+            <img src="/assets/icon/back.svg" alt="" style={styles.backIcon} />
+        </Link>
+    );
 }
 
-function formatSize(bytes, t) {
-    if (!bytes) return `0 ${t("files.bytes")}`;
-    const units = [t("files.bytes"), t("files.kb"), t("files.mb"), t("files.gb")];
-    let index = 0;
-    let value = bytes;
-    while (value >= 1024 && index < units.length - 1) {
-        value /= 1024;
-        index += 1;
-    }
-    return `${value.toFixed(value >= 10 || index === 0 ? 0 : 1)} ${units[index]}`;
+function Shortcut({ title, count, href, t }) {
+    return (
+        <Link href={href} style={styles.shortcut}>
+            <span style={styles.cardTitle}>{title}</span>
+            <span style={styles.meta}>{t("admin.files.fileCount", { count })}</span>
+        </Link>
+    );
+}
+
+function Section({ copy, section, onUpload, onPreview, onDelete }) {
+    const t = useT();
+    if (!section) return null;
+    return (
+        <section style={styles.section}>
+            <div style={styles.sectionHead}>
+                <div>
+                    <h3 style={styles.cardTitle}>{copy.title}</h3>
+                    <p style={styles.help}>{copy.help}</p>
+                </div>
+                {section.can_upload ? (
+                    <button type="button" style={styles.secondary} onClick={onUpload}>{t("files.upload")}</button>
+                ) : (
+                    <span style={styles.badge}>{t("admin.files.readOnly")}</span>
+                )}
+            </div>
+            <FileGrid
+                files={section.files}
+                canDelete={section.can_delete}
+                onPreview={onPreview}
+                onDelete={onDelete}
+            />
+        </section>
+    );
 }
 
 const styles = {
@@ -248,41 +282,33 @@ const styles = {
     subtitle: { fontSize: "13px", color: colors.muted, margin: 0 },
     success: { background: colors.successBg, color: "#276749", padding: "10px 14px", borderRadius: "8px", marginBottom: "16px" },
     error: { color: colors.error, fontSize: "13px", margin: "0 0 12px" },
-    toolbar: { display: "flex", flexWrap: "wrap", gap: "12px", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" },
-    search: {
-        flex: "1 1 220px",
-        minWidth: "180px",
-        maxWidth: "360px",
-        height: "38px",
+    homeGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" },
+    homeCard: { background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "18px", display: "flex", flexDirection: "column", gap: "12px" },
+    cardTitle: { fontSize: "16px", fontWeight: 600, color: colors.dark, margin: 0 },
+    help: { fontSize: "13px", color: colors.muted, margin: 0 },
+    meta: { fontSize: "12px", color: colors.muted },
+    primary: { height: "38px", background: colors.btnPrimary, color: "white", border: "none", borderRadius: "8px", padding: "0 14px", fontSize: "13px", fontWeight: 600, cursor: "pointer", alignSelf: "flex-start", display: "inline-flex", alignItems: "center", textDecoration: "none" },
+    secondary: { height: "38px", background: colors.surface, color: colors.dark, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "0 12px", fontSize: "13px", fontWeight: 600, cursor: "pointer" },
+    back: {
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        width: 32,
+        height: 32,
+        marginBottom: "12px",
+        background: colors.surface,
         border: `1px solid ${colors.border}`,
         borderRadius: "8px",
-        padding: "0 10px",
-        fontSize: "13px",
-        boxSizing: "border-box",
-        fontFamily: "inherit",
+        textDecoration: "none",
     },
-    crumbs: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px" },
-    crumbWrap: { display: "inline-flex", alignItems: "center", gap: "4px" },
-    crumb: { border: "none", background: "transparent", color: colors.btnPrimary, cursor: "pointer", fontSize: "13px", fontWeight: 600, padding: 0 },
-    sep: { color: colors.muted },
-    actions: { display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" },
-    folderForm: { display: "flex", gap: "8px", alignItems: "center" },
-    input: { height: "38px", border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "0 10px", fontSize: "13px", boxSizing: "border-box", fontFamily: "inherit" },
-    button: { height: "38px", background: colors.btnPrimary, color: "white", border: "none", borderRadius: "8px", padding: "0 12px", fontSize: "13px", fontWeight: 600, cursor: "pointer" },
-    secondary: { height: "38px", background: colors.surface, color: colors.dark, border: `1px solid ${colors.border}`, borderRadius: "8px", padding: "0 12px", fontSize: "13px", fontWeight: 600, cursor: "pointer", boxSizing: "border-box" },
-    empty: { background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "32px", textAlign: "center", color: colors.muted },
-    grid: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: "12px" },
-    card: { background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" },
-    cardMain: { border: "none", background: "transparent", cursor: "pointer", textAlign: "left", display: "flex", flexDirection: "column", gap: "8px", padding: 0 },
-    folderIcon: { width: "40px", height: "40px" },
-    thumb: { width: "100%", height: "88px", objectFit: "cover", borderRadius: "8px", background: "#f7fafc" },
-    fileBadge: { width: "48px", height: "48px", borderRadius: "10px", background: "#edf2f7", color: colors.dark, display: "flex", alignItems: "center", justifyContent: "center", fontSize: "11px", fontWeight: 700 },
-    cardName: { fontSize: "13px", fontWeight: 600, color: colors.dark, margin: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
-    meta: { fontSize: "12px", color: colors.muted },
-    cardActions: { display: "flex", justifyContent: "space-between", gap: "8px" },
-    link: { fontSize: "12px", color: colors.btnPrimary, textDecoration: "none", fontWeight: 600 },
-    delete: { border: "none", background: "transparent", color: colors.error, cursor: "pointer", fontSize: "12px", fontWeight: 600, padding: 0, alignSelf: "flex-start" },
-    overlay: { position: "fixed", inset: 0, background: "rgba(15,23,42,0.45)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1300, padding: "16px" },
-    modal: { background: colors.surface, borderRadius: "12px", padding: "16px", maxWidth: "min(640px, 100%)", display: "flex", flexDirection: "column", gap: "12px" },
-    previewImg: { maxWidth: "100%", maxHeight: "70vh", objectFit: "contain", borderRadius: "8px" },
+    backIcon: { width: 16, height: 16, display: "block" },
+    person: { fontSize: "18px", fontWeight: 600, color: colors.dark, margin: "0 0 16px" },
+    shortcutGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" },
+    shortcut: { background: colors.surface, border: `1px solid ${colors.border}`, borderRadius: "12px", padding: "18px", textAlign: "left", cursor: "pointer", display: "flex", flexDirection: "column", gap: "8px", textDecoration: "none" },
+    recentList: { listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "10px" },
+    recentItem: { display: "flex", flexDirection: "column", gap: "2px" },
+    recentName: { fontSize: "13px", fontWeight: 600, color: colors.btnPrimary, textDecoration: "none" },
+    section: { marginBottom: "20px" },
+    sectionHead: { display: "flex", justifyContent: "space-between", gap: "12px", alignItems: "flex-start", marginBottom: "12px" },
+    badge: { fontSize: "12px", fontWeight: 600, color: colors.muted, background: "#edf2f7", borderRadius: "999px", padding: "6px 10px" },
 };

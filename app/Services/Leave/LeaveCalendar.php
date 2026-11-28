@@ -171,9 +171,9 @@ class LeaveCalendar
         }
 
         return [
-            ['type' => LeaveRequest::TYPE_PAID, 'type_label' => 'Congé payé', 'days' => $totals[LeaveRequest::TYPE_PAID]],
-            ['type' => LeaveRequest::TYPE_UNPAID, 'type_label' => 'Congé non payé', 'days' => $totals[LeaveRequest::TYPE_UNPAID]],
-            ['type' => LeaveRequest::TYPE_SICK, 'type_label' => 'Repos maladie', 'days' => $totals[LeaveRequest::TYPE_SICK]],
+            ['type' => LeaveRequest::TYPE_PAID, 'type_label' => __('leave.paid'), 'days' => $totals[LeaveRequest::TYPE_PAID]],
+            ['type' => LeaveRequest::TYPE_UNPAID, 'type_label' => __('leave.unpaid'), 'days' => $totals[LeaveRequest::TYPE_UNPAID]],
+            ['type' => LeaveRequest::TYPE_SICK, 'type_label' => __('leave.sick'), 'days' => $totals[LeaveRequest::TYPE_SICK]],
         ];
     }
 

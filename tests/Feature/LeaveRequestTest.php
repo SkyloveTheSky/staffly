@@ -368,6 +368,62 @@ class LeaveRequestTest extends TestCase
         $this->assertMatchesRegularExpression('/Repos maladie:<\/span>\s*0/', $html);
     }
 
+    public function test_payslip_can_be_rendered_in_english(): void
+    {
+        app()->setLocale('en');
+
+        $user = $this->employee(['salary_base' => 300000]);
+        LeaveRequest::query()->create([
+            'user_id' => $user->id,
+            'type' => 'paid',
+            'start_date' => '2026-09-22',
+            'end_date' => '2026-09-22',
+            'start_slot' => 'morning',
+            'end_slot' => 'afternoon',
+            'days' => 1,
+            'status' => 'approved',
+        ]);
+
+        $payroll = new Payroll([
+            'user_id' => $user->id,
+            'period_month' => 9,
+            'period_year' => 2026,
+            'base_salary' => 300000,
+            'prime_amount' => 0,
+            'gross_salary' => 300000,
+            'cnaps_rate' => 1,
+            'assurance_rate' => 1,
+            'cnaps_amount' => 0,
+            'assurance_amount' => 0,
+            'irsa_amount' => 0,
+            'total_retenu' => 0,
+            'net_to_pay' => 300000,
+            'payment_status' => 'unpaid',
+            'payment_method' => 'virement',
+        ]);
+        $leaves = app(LeaveCalendar::class)->approvedDayTotalsInMonth($user->id, 2026, 9);
+
+        $html = view('admin.payrolls.payslip', [
+            'payroll' => $payroll,
+            'employee' => $user,
+            'settings' => null,
+            'logoDataUri' => null,
+            'locale' => 'en',
+            'lines' => [
+                ['numero' => 1, 'designation' => 'Base salary', 'base' => 300000, 'taux' => null, 'gain' => 300000, 'retenu' => 0],
+            ],
+            'leaves' => $leaves,
+        ])->render();
+
+        $this->assertStringContainsString('PAYSLIP', $html);
+        $this->assertStringContainsString('LEAVE THIS MONTH', $html);
+        $this->assertStringContainsString('Paid leave', $html);
+        $this->assertStringContainsString('Bank transfer', $html);
+        $this->assertStringContainsString('UNPAID', $html);
+        $this->assertStringNotContainsString('FICHE DE PAIE', $html);
+        app()->setLocale('fr');
+    }
+
     /**
      * @param  array<string, mixed>  $overrides
      */

@@ -72,6 +72,35 @@ class AgendaReminderTest extends TestCase
         ]);
     }
 
+    public function test_deleted_agenda_notification_is_not_recreated_the_same_day(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-09-25 10:00:00', 'Indian/Antananarivo'));
+        $admin = $this->admin();
+
+        AgendaNote::query()->create([
+            'admin_id' => $admin->id,
+            'date' => '2026-09-25',
+            'title' => 'Rappel virements',
+            'note' => 'Payer les fiches encore en statut non payé.',
+        ]);
+
+        $reminder = app(AgendaReminder::class);
+        $reminder->notifyDueToday();
+        $this->assertSame(1, PlatformNotification::query()->count());
+
+        $this->withSession([
+            'admin_logged_in' => true,
+            'admin_id' => $admin->id,
+        ])->deleteJson(route('admin.notifications.destroy-all'))
+            ->assertOk();
+
+        $this->assertSame(0, PlatformNotification::query()->count());
+
+        $this->get(route('admin.dashboard'));
+        $this->assertSame(0, PlatformNotification::query()->count());
+        $this->assertSame(1, PlatformNotification::withTrashed()->count());
+    }
+
     public function test_agenda_remind_command_runs(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-09-20 10:00:00', 'Indian/Antananarivo'));

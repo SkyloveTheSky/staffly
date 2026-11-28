@@ -5,6 +5,7 @@ import HeaderTools from "@/Components/HeaderTools";
 import { colors } from "@/config/colors";
 import { useSidebar } from "@/hooks/useSidebar";
 import { useDateLocale, useT } from "@/i18n";
+import PayslipPdfButtons from "@/Components/PayslipPdfButtons";
 
 export default function Index({ payrolls }) {
     const t = useT();
@@ -71,12 +72,11 @@ export default function Index({ payrolls }) {
                                             </span>
                                         </td>
                                         <td style={styles.td}>
-                                            <button
-                                                onClick={() => window.open(route("payrolls.pdf", payroll.id), "_blank")}
-                                                style={styles.pdfButton}
-                                            >
-                                                PDF
-                                            </button>
+                                            <PayslipPdfButtons
+                                                routeName="payrolls.pdf"
+                                                payrollId={payroll.id}
+                                                buttonStyle={styles.pdfButton}
+                                            />
                                         </td>
                                     </tr>
                                 ))

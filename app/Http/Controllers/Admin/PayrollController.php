@@ -412,9 +412,10 @@ class PayrollController extends Controller
     {
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:1000'],
+            'period' => ['nullable', 'date_format:Y-m'],
         ]);
 
-        return response()->json($assistant->ask($validated['message']));
+        return response()->json($assistant->ask($validated['message'], $validated['period'] ?? null));
     }
 
     public function generateMissing(Request $request): RedirectResponse
@@ -482,10 +483,10 @@ class PayrollController extends Controller
             : 'Aucune nouvelle fiche à générer pour '.$label.'.');
     }
 
-    public function pdf(int $id)
+    public function pdf(Request $request, int $id)
     {
         $payroll = Payroll::query()->with('user')->findOrFail($id);
 
-        return $this->downloadPayslip($payroll);
+        return $this->downloadPayslip($payroll, $request->query('locale'));
     }
 }

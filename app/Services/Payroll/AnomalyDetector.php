@@ -207,6 +207,103 @@ class AnomalyDetector
         ];
     }
 
+    /**
+     * @return array{
+     *     slips: int,
+     *     paid: int,
+     *     unpaid: int,
+     *     total_net: float,
+     *     unpaid_net: float,
+     *     ot_hours: float,
+     *     ot_amount: float,
+     *     leave_days: float,
+     *     leave_amount: float,
+     *     cnaps_employer: float,
+     *     overtime: list<array{name: string, hours: float, amount: float}>,
+     *     unpaid_leave: list<array{name: string, days: float, amount: float}>
+     * }
+     */
+    public function periodTotals(string $period): array
+    {
+        $empty = [
+            'slips' => 0,
+            'paid' => 0,
+            'unpaid' => 0,
+            'total_net' => 0.0,
+            'unpaid_net' => 0.0,
+            'ot_hours' => 0.0,
+            'ot_amount' => 0.0,
+            'leave_days' => 0.0,
+            'leave_amount' => 0.0,
+            'cnaps_employer' => 0.0,
+            'overtime' => [],
+            'unpaid_leave' => [],
+        ];
+
+        if (! Schema::hasTable('payrolls')) {
+            return $empty;
+        }
+
+        [$year, $month] = explode('-', $period);
+        $query = Payroll::query()
+            ->where('period_year', (int) $year)
+            ->where('period_month', (int) $month);
+
+        $empty['slips'] = (clone $query)->count();
+        $empty['paid'] = (clone $query)->where('payment_status', 'paid')->count();
+        $empty['unpaid'] = (clone $query)->where('payment_status', 'unpaid')->count();
+        $empty['total_net'] = (float) (clone $query)->sum('net_to_pay');
+        $empty['unpaid_net'] = (float) (clone $query)->where('payment_status', 'unpaid')->sum('net_to_pay');
+
+        if (Schema::hasColumn('payrolls', 'overtime_hours')) {
+            $empty['ot_hours'] = (float) (clone $query)->sum('overtime_hours');
+        }
+        if (Schema::hasColumn('payrolls', 'overtime_amount')) {
+            $empty['ot_amount'] = (float) (clone $query)->sum('overtime_amount');
+        }
+        if (Schema::hasColumn('payrolls', 'unpaid_leave_days')) {
+            $empty['leave_days'] = (float) (clone $query)->sum('unpaid_leave_days');
+        }
+        if (Schema::hasColumn('payrolls', 'unpaid_leave_amount')) {
+            $empty['leave_amount'] = (float) (clone $query)->sum('unpaid_leave_amount');
+        }
+        if (Schema::hasColumn('payrolls', 'cnaps_employer_amount')) {
+            $empty['cnaps_employer'] = (float) (clone $query)->sum('cnaps_employer_amount');
+        }
+
+        if (Schema::hasColumn('payrolls', 'overtime_hours')) {
+            $empty['overtime'] = (clone $query)
+                ->with('user:id,first_name,last_name')
+                ->where('overtime_hours', '>', 0)
+                ->orderByDesc('overtime_hours')
+                ->limit(8)
+                ->get()
+                ->map(fn (Payroll $payroll) => [
+                    'name' => trim(($payroll->user->first_name ?? '').' '.($payroll->user->last_name ?? '')),
+                    'hours' => (float) $payroll->overtime_hours,
+                    'amount' => (float) ($payroll->overtime_amount ?? 0),
+                ])
+                ->all();
+        }
+
+        if (Schema::hasColumn('payrolls', 'unpaid_leave_days')) {
+            $empty['unpaid_leave'] = (clone $query)
+                ->with('user:id,first_name,last_name')
+                ->where('unpaid_leave_days', '>', 0)
+                ->orderByDesc('unpaid_leave_days')
+                ->limit(8)
+                ->get()
+                ->map(fn (Payroll $payroll) => [
+                    'name' => trim(($payroll->user->first_name ?? '').' '.($payroll->user->last_name ?? '')),
+                    'days' => (float) $payroll->unpaid_leave_days,
+                    'amount' => (float) ($payroll->unpaid_leave_amount ?? 0),
+                ])
+                ->all();
+        }
+
+        return $empty;
+    }
+
     public function employeesWithoutPayroll(string $period): array
     {
         [$year, $month] = explode('-', $period);
@@ -231,7 +328,9 @@ class AnomalyDetector
 
     public function periodLabel(string $period): string
     {
-        return Carbon::createFromFormat('Y-m', $period)->locale('fr')->translatedFormat('F Y');
+        return Carbon::createFromFormat('Y-m', $period)
+            ->locale(app()->getLocale() === 'en' ? 'en' : 'fr')
+            ->translatedFormat('F Y');
     }
 
     private function formatAr(float $value): string
